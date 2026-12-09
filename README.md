@@ -4,7 +4,7 @@
 
 ## 🌐 Acesse o Site
 
-**[👉 Acessar Dashboard Online](https://acidentes-der-analise.onrender.com)**
+**[👉 Acessar Dashboard Online](https://56.125.163.194/sigma-apps/acidentes-der)**
 
 ## 📈 Estatísticas Gerais
 
