@@ -1,0 +1,40 @@
+/* Cabeçalho das aplicações no padrão visual do AHP. */
+.page-hero .page-hero__grupo {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.page-hero .page-hero__grupo > .page-hero__icon {
+    display: block !important;
+    width: var(--page-hero-icon-size, 88px) !important;
+    height: var(--page-hero-icon-size, 88px) !important;
+}
+
+.page-hero .page-hero__grupo > .page-hero__icon img {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.page-hero .page-hero__texto {
+    flex: 1;
+    min-width: 0;
+}
+
+.page-hero .page-hero__texto h1,
+.page-hero .page-hero__texto p,
+.page-hero .page-hero__texto .page-hero__badge {
+    text-align: left !important;
+}
+
+.page-hero .page-hero__texto h1 {
+    display: block !important;
+}
+
+@media (max-width: 768px) {
+    .page-hero .page-hero__grupo > .page-hero__icon {
+        width: 32px !important;
+        height: 32px !important;
+    }
+}
