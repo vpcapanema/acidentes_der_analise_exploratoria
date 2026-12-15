@@ -1,11 +1,21 @@
 RELATÓRIO DETALHADO - ANÁLISE ACIDENTES DER
 ================================================================================
 
-Data de Geração: 13 de Janeiro de 2026
-Total de Acidentes: 25,696
-Total de Vítimas: 20,898
-Períodos Analisados: 2023 e 2025
+Base: dados_completos.csv (BI do DER/SP, SIGOR), extração até 15/12/2026
+Total de Acidentes: 55,111
+Total de Vítimas: 44,705
+Total de Vítimas Fatais: 2,788
+Períodos Analisados: 2023 a 2026
 
-Este documento contém análise exploratória completa de 25,696 acidentes,
-consolidados de 3 anos de dados (2023, 2024, 2025), com foco em 2023 e 2025.
+Por ano (acidentes | leves | graves | fatais | total de vítimas):
+  2023: 14,389 | 9,669 | 2,663 | 744 | 13,076
+  2024: 13,882 | 10,029 | 2,628 | 769 | 13,426
+  2025: 13,599 | 7,023 | 1,627 | 671 | 9,321
+  2026: 13,241 | 6,647 | 1,631 | 604 | 8,882
+
+Este documento contém análise exploratória de 55,111 acidentes,
+consolidados de 4 anos de dados (2023, 2024, 2025, 2026).
+Ressalvas: (1) a partir de 2025 o BI registra menos vítimas leves/graves e mais sinistros sem vítima
+(mudança no registro de vítimas, cadastro individual a partir de ~jun/2025), o que não indica melhora real;
+(2) 2026 vai até 15/12/2026, com o último mês incompleto; (3) a partir de 2025 o campo sentido usa pontos cardeais.
 Total de 29 gráficos interativos foram gerados para visualização dos padrões.

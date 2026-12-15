@@ -2,14 +2,14 @@
 # -*- coding: utf-8 -*-
 """
 Script de Documentação de Gráficos
-Gerado automaticamente - 13 de Janeiro de 2026
+Gerado a partir de dados_completos.csv (BI DER/SP, 2023-2026)
 """
 
 graficos = {
     "VISÃO GERAL": {
         "01_total_acidentes_por_ano.html": {
             "titulo": "Total de Acidentes por Ano",
-            "descricao": "Comparação visual do total de acidentes entre 2023 e 2025",
+            "descricao": "Comparação visual do total de acidentes entre 2023 e 2026",
             "tipo": "Bar Chart",
             "variaveis": ["Ano", "Quantidade"]
         },
@@ -17,7 +17,7 @@ graficos = {
             "titulo": "Vítimas por Tipo de Gravidade",
             "descricao": "Comparação de vítimas leves, graves e fatais entre os anos",
             "tipo": "Grouped Bar Chart",
-            "variaveis": ["Gravidade", "2023", "2025"]
+            "variaveis": ["Gravidade", "2023", "2024", "2025", "2026"]
         },
         "03_total_vitimas_por_ano.html": {
             "titulo": "Total de Vítimas por Ano",
@@ -33,9 +33,9 @@ graficos = {
         },
         "29_resumo_estatistico.html": {
             "titulo": "Resumo Estatístico Comparativo",
-            "descricao": "Estatísticas-chave comparadas entre 2023 e 2025",
+            "descricao": "Estatísticas-chave comparadas entre 2023 e 2026",
             "tipo": "Grouped Bar Chart",
-            "variaveis": ["Métrica", "2023", "2025"]
+            "variaveis": ["Métrica", "2023", "2024", "2025", "2026"]
         }
     },
     
@@ -47,7 +47,7 @@ graficos = {
             "variaveis": ["Índice", "Ano"]
         },
         "14_comparacao_vitimas.html": {
-            "titulo": "Comparação de Vítimas 2023 vs 2025",
+            "titulo": "Comparação de Vítimas 2023 a 2026",
             "descricao": "Comparação lado a lado das categorias de vítimas",
             "tipo": "Grouped Bar Chart",
             "variaveis": ["Leve", "Grave", "Fatal", "Total"]
@@ -75,7 +75,7 @@ graficos = {
     "SÉRIES TEMPORAIS": {
         "08_serie_temporal_acidentes.html": {
             "titulo": "Série Temporal: Acidentes por Mês",
-            "descricao": "Evolução mensal de acidentes ao longo de 2023 e 2025",
+            "descricao": "Evolução mensal de acidentes ao longo de 2023 a 2026 (2026 até 15/12)",
             "tipo": "Line Chart",
             "variaveis": ["Data", "Acidentes", "Ano"]
         },
@@ -89,7 +89,7 @@ graficos = {
             "titulo": "Acidentes por Dia da Semana",
             "descricao": "Comparação de frequência de acidentes por dia da semana",
             "tipo": "Grouped Bar Chart",
-            "variaveis": ["Dia", "2023", "2025"]
+            "variaveis": ["Dia", "2023", "2024", "2025", "2026"]
         },
         "22_analise_sazonal.html": {
             "titulo": "Análise Sazonal: Acidentes vs Óbitos",
@@ -99,7 +99,7 @@ graficos = {
         },
         "26_tendencia_variacao_mensal.html": {
             "titulo": "Taxa de Variação Mensal",
-            "descricao": "Percentual de variação de acidentes 2025 vs 2023",
+            "descricao": "Percentual de variação mensal de acidentes em relação ao ano anterior (2024 vs 2023, 2025 vs 2024, 2026 vs 2025; dezembro de 2026 omitido por ser parcial)",
             "tipo": "Bar Chart",
             "variaveis": ["Período", "Variação %"]
         }
@@ -116,7 +116,7 @@ graficos = {
             "titulo": "Acidentes por Regional",
             "descricao": "Distribuição de acidentes entre regionais da DER",
             "tipo": "Grouped Bar Chart",
-            "variaveis": ["Regional", "2023", "2025"]
+            "variaveis": ["Regional", "2023", "2024", "2025", "2026"]
         },
         "12_distribuicao_km.html": {
             "titulo": "Distribuição de Acidentes por Quilometragem",
@@ -134,7 +134,7 @@ graficos = {
             "titulo": "Densidade por Faixa de Quilometragem",
             "descricao": "Comparação de acidentes em faixas de km de 50 em 50",
             "tipo": "Grouped Bar Chart",
-            "variaveis": ["Faixa KM", "2023", "2025"]
+            "variaveis": ["Faixa KM", "2023", "2024", "2025", "2026"]
         },
         "24_heatmap_regional.html": {
             "titulo": "Heatmap Regional",
@@ -167,7 +167,7 @@ graficos = {
             "titulo": "Tipos de Ocorrências (Top 12)",
             "descricao": "Tipos de ocorrências registradas nos acidentes",
             "tipo": "Grouped Bar Chart",
-            "variaveis": ["Ocorrência", "2023", "2025"]
+            "variaveis": ["Ocorrência", "2023", "2024", "2025", "2026"]
         },
         "28_matriz_rodovia_tipo.html": {
             "titulo": "Matriz: Rodovia x Tipo de Acidente",
@@ -222,7 +222,7 @@ for categoria, items in graficos.items():
         print(f"     Variáveis: {', '.join(info['variaveis'])}")
 
 print(f"\n{'='*80}")
-print(f"Documentação gerada em 13 de Janeiro de 2026")
+print("Documentação gerada a partir de dados_completos.csv (2023-2026)")
 print(f"{'='*80}\n")
 
 # Salvar como arquivo de referência

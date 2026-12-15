@@ -20,6 +20,9 @@ Atualização dos dados:
 python raspar_powerbi_der.py      # extrai do BI publicado -> dados/powerbi/*.csv
 python gerar_malha_rodoviaria.py  # Sistema Rodoviário Estadual (shapefile DER) -> dados/painel/malha_rodoviaria.geojson
 python gerar_dados_painel.py      # gera dados/painel/painel_dados.json (liga sinistros a municípios e subtrechos)
+python consolidar_dados.py        # BI -> dados_completos.csv (base dos gráficos estáticos)
+for i in 1 2 3 4 5; do python gerar_graficos_$i.py; done   # regera os 29 gráficos (anos lidos da base)
+python gerar_indice_graficos.py; python gerar_relatorio_detalhado.py
 ```
 
 ## 📈 Estatísticas Gerais (BI DER/SP, extração de 15/12/2026)
@@ -40,7 +43,9 @@ python gerar_dados_painel.py      # gera dados/painel/painel_dados.json (liga si
 | 2025 | 13.599 | 9.321 | 671 |
 | 2026 (até 15/12) | 13.241 | 8.882 | 604 |
 
-> Os 29 gráficos `01-29_*.html` e os dashboards antigos usam a base histórica das planilhas 2023–2025.
+> Os 29 gráficos `01-29_*.html`, os dashboards e os relatórios usam a mesma base do BI (2023–2026), consolidada em `dados_completos.csv`.
+>
+> **Leia a série com cuidado:** a partir de 2025 o BI registra menos vítimas leves/graves e mais sinistros "sem vítima" (mudança no registro de vítimas, cadastro individual a partir de ~jun/2025) — não é melhora real de segurança. 2026 vai até 15/12. O sentido da via passou a vir em pontos cardeais. Algumas rodovias somem da base (ex.: SP-270 cai de 1.381 sinistros em 2024 para 54 em 2026), indicando mudança de cobertura na fonte.
 
 ## 🗂️ Estrutura do Projeto
 
@@ -55,9 +60,9 @@ python gerar_dados_painel.py      # gera dados/painel/painel_dados.json (liga si
 ├── 📄 RELATORIO_EXECUTIVO.html  # Relatório executivo
 ├── 📄 GUIA_ACESSO.html     # Guia de navegação
 ├── 📊 01-29_*.html         # 29 gráficos interativos
-├── 🐍 gerar_graficos_*.py  # Scripts Python
-├── 📁 dados_completos.csv  # Base de dados consolidada
-└── 📁 *.xlsx               # Arquivos Excel originais
+├── 🐍 gerar_graficos_*.py  # Scripts Python (usam comum_graficos.py: anos e cores)
+├── 📁 dados_completos.csv  # Base consolidada do BI (consolidar_dados.py)
+└── 📁 *.xlsx               # Planilhas originais 2023-2025 (base histórica)
 ```
 
 ## 🎨 Visualizações Incluídas

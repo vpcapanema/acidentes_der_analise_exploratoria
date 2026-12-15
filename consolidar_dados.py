@@ -1,77 +1,68 @@
 """
-Script para consolidar dados de acidentes de 2023, 2024 e 2025
+Consolida os sinistros do BI do DER/SP (dados/powerbi/eventos.csv, extraído por
+raspar_powerbi_der.py) em dados_completos.csv — base única de todos os gráficos
+estáticos (gerar_graficos_*.py) e relatórios. Cobre todos os anos disponíveis
+(2023 → ano corrente) e descarta protocolos repetidos.
+
+Mantém o esquema histórico de colunas (Evento, Rodovia, Km, Sentido, Ocorrencia,
+Tipo Acidente, Leve, Grave, Fatal, Data Abertura, Regional, Nova data,
+Total de Vítimas, Ano, UBA, UBA sigla) para que os scripts de gráficos
+continuem funcionando.
 """
-import pandas as pd
+import re
 import warnings
+from pathlib import Path
+
+import pandas as pd
+
 warnings.filterwarnings('ignore')
+RAIZ = Path(__file__).resolve().parent
 
-print("=" * 60)
-print("CONSOLIDAÇÃO DE DADOS - ACIDENTES DER 2023-2024-2025")
-print("=" * 60)
 
-# Carregar dados de cada ano da planilha correta
-print("\nCarregando dados...")
-df2023 = pd.read_excel('Acidentes_DER_2023.xlsx', sheet_name='Base de Dados')
-df2024 = pd.read_excel('Acidentes_DER_2024.xlsx', sheet_name='Base de Dados')
-df2025 = pd.read_excel('Acidentes_DER_2025.xlsx', sheet_name='Base de dados ')
+def rodovia_legada(r):
+    """'SP 055' -> '55'; 'SPA 103/079' e '05 SPA 631/320' -> ' 103/079' (formato histórico)."""
+    r = str(r).strip()
+    m = re.match(r'^SP\s+0*(\d+)$', r)
+    if m:
+        return m.group(1)
+    m = re.search(r'SPA\s+(\d+/\d+)', r)
+    return ' ' + m.group(1) if m else r
 
-print(f"2023: {len(df2023):,} registros")
-print(f"2024: {len(df2024):,} registros")
-print(f"2025: {len(df2025):,} registros")
 
-# Padronizar colunas
-# 2024 tem ' Ocorrência' com espaço e 'Data' em vez de 'Nova data'
-df2024 = df2024.rename(columns={
-    ' Ocorrência': 'Ocorrencia',
-    'Data': 'Nova data'
-})
+def main():
+    print('=' * 60)
+    print('CONSOLIDAÇÃO DE DADOS — BI DER/SP (SIGOR)')
+    print('=' * 60)
+    b = pd.read_csv(RAIZ / 'dados' / 'powerbi' / 'eventos.csv', low_memory=False)
+    n0 = len(b)
+    b = b.drop_duplicates('PROTOCOLO').copy()
+    print(f'{n0:,} linhas -> {len(b):,} sinistros únicos ({n0 - len(b)} protocolo(s) repetido(s))')
 
-# 2025 tem colunas extras UBA
-# Manter todas as colunas importantes
+    abertura = pd.to_datetime(b['DATA_ABERTURA'], unit='ms')  # hora local gravada como UTC
+    cls = b['CLASSIFICAÇÃO DO SINISTRO'].str.replace('Sinistro', 'Acidente', regex=False)
+    reg = b['REGIONAL_AJUS'].fillna(b['REGIONAL'])
+    df = pd.DataFrame({
+        'Evento': b['PROTOCOLO'],
+        'Rodovia': b['RODOVIA'].map(rodovia_legada),
+        'Km': b['KM'],
+        'Sentido': b['SENTIDO'],
+        'Ocorrencia': cls,
+        'Tipo Acidente': b['TIPO SINISTRO'],
+        'Leve': b['LEVE'], 'Grave': b['GRAVE'], 'Fatal': b['FATAL'],
+        'Data Abertura': abertura,
+        'Regional': reg.str.replace('CGR.', 'CR.', regex=False),
+        'Nova data': abertura.dt.normalize(),
+        'Total de Vítimas': b['TOTAL_VITIMAS'],
+        'Ano': b['ANO'],
+        'UBA': b['UBA'], 'UBA sigla': None,
+    })
+    df = df.sort_values('Data Abertura').reset_index(drop=True)
+    df.to_csv(RAIZ / 'dados_completos.csv', index=False)
+    print('\nSinistros e vítimas por ano:')
+    print(df.groupby('Ano').agg(sinistros=('Evento', 'size'), leves=('Leve', 'sum'),
+                                graves=('Grave', 'sum'), fatais=('Fatal', 'sum')))
+    print(f'\nTotal: {len(df):,} sinistros · arquivo salvo: dados_completos.csv')
 
-# Adicionar coluna Ano
-df2023['Ano'] = 2023
-df2024['Ano'] = 2024
-df2025['Ano'] = 2025
 
-# Selecionar colunas comuns
-colunas_base = ['Evento', 'Rodovia', 'Km', 'Sentido', 'Ocorrencia', 'Tipo Acidente', 
-                'Leve', 'Grave', 'Fatal', 'Data Abertura', 'Regional', 'Nova data', 
-                'Total de Vítimas', 'Ano']
-
-# Garantir que todas as colunas existam
-for col in colunas_base:
-    if col not in df2023.columns:
-        df2023[col] = None
-    if col not in df2024.columns:
-        df2024[col] = None
-    if col not in df2025.columns:
-        df2025[col] = None
-
-# Adicionar colunas UBA para 2025 (se existirem)
-if 'UBA' in df2025.columns:
-    colunas_extra = ['UBA', 'UBA sigla']
-    for col in colunas_extra:
-        if col not in df2023.columns:
-            df2023[col] = None
-        if col not in df2024.columns:
-            df2024[col] = None
-
-# Consolidar dados
-df_total = pd.concat([df2023, df2024, df2025], ignore_index=True)
-
-# Converter datas
-df_total['Data Abertura'] = pd.to_datetime(df_total['Data Abertura'], errors='coerce')
-df_total['Nova data'] = pd.to_datetime(df_total['Nova data'], errors='coerce')
-
-# Salvar arquivo consolidado
-df_total.to_csv('dados_completos.csv', index=False)
-
-print("\n" + "=" * 60)
-print("RESUMO DA CONSOLIDAÇÃO")
-print("=" * 60)
-print(f"\nTotal de registros consolidados: {len(df_total):,}")
-print(f"\nDistribuição por ano:")
-print(df_total['Ano'].value_counts().sort_index())
-print(f"\nArquivo salvo: dados_completos.csv")
-print("=" * 60)
+if __name__ == '__main__':
+    main()

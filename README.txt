@@ -1,8 +1,8 @@
 ╔════════════════════════════════════════════════════════════════════════════════╗
 ║                    ANÁLISE EXPLORATÓRIA COMPLETA                               ║
-║                        ACIDENTES DER 2023-2025                                 ║
+║                        ACIDENTES DER 2023-2026                                 ║
 ║                                                                                ║
-║  Data: 13 de Janeiro de 2026                                                  ║
+║  Dados: BI do DER/SP (SIGOR), extração de 15/12/2026                          ║
 ║  Status: ✅ CONCLUÍDA COM SUCESSO                                             ║
 ╚════════════════════════════════════════════════════════════════════════════════╝
 
@@ -10,10 +10,16 @@
 ═══════════════════════════════════════════════════════════════════════════════
 
 Total de Dados Processados:
-  • 25,696 acidentes
-  • 20,898 vítimas
-  • 1,296 óbitos
-  • 3 anos (2023, 2024, 2025)
+  • 55.111 acidentes (sinistros)
+  • 44.705 vítimas
+  • 2.788 óbitos
+  • 4 anos (2023, 2024, 2025, 2026 - este até 15/12/2026)
+
+Origem dos dados:
+  • BI do DER/SP (Painel de Sinistros e Vítimas, base SIGOR), extraído por
+    raspar_powerbi_der.py e consolidado em dados_completos.csv por consolidar_dados.py
+  • As planilhas Acidentes_DER_2023/2024/2025.xlsx ficam como base histórica
+    (a de 2025 tinha só 11.307 registros; o BI tem 13.599)
 
 Gráficos Gerados:
   ✓ 29 gráficos interativos em Plotly
@@ -31,26 +37,29 @@ Relatórios Gerados:
 🎯 PRINCIPAIS DESCOBERTAS
 ═══════════════════════════════════════════════════════════════════════════════
 
-✅ REDUÇÃO DE ACIDENTES
-   • 21.4% menos acidentes em 2025 (11,307) vs 2023 (14,389)
-   • Redução de vítimas graves: -48.1%
-   • Redução geral de vítimas: -7.8%
+📌 LEITURA DOS NÚMEROS (COM RESSALVAS)
+   • Acidentes: 14.389 (2023) → 13.241 (2026 até 15/12): -8,0%
+   • Óbitos: 744 (2023) → 604 (2026 até 15/12): -18,8%
+   • Vítimas leves/graves caem a partir de 2025 e os sinistros "sem vítima"
+     sobem (5.208 em 2023 → 7.041 em 2026): coincide com mudança no registro
+     de vítimas (cadastro individual a partir de ~jun/2025). É mudança de
+     série, NÃO melhora real de segurança.
 
 ⚠️ PREOCUPAÇÕES
    • Taxa de mortalidade permanece elevada (~5%)
-   • 10 rodovias concentram 40% de todos acidentes
+   • 10 rodovias concentram ~37% de todos acidentes
    • Sazonalidade pronunciada em certos meses
-   • Redução mínima de óbitos (-0.3%)
+   • 2026 é parcial (até 15/12; dezembro com apenas 583 acidentes)
 
 🗺️ RODOVIAS CRÍTICAS
-   1. BR-55: 2,233 acidentes (índice 5,288)
-   2. BR-270: 2,074 acidentes (índice 4,279)
-   3. BR-425: 748 acidentes (índice 2,443)
+   1. Rodovia 55: 4.892 acidentes (índice 11.557)
+   2. Rodovia 270: 3.587 acidentes (índice 7.862)
+   3. Rodovia 425: 1.646 acidentes (índice 5.121)
 
 📅 PADRÕES TEMPORAIS
-   • Pico em Janeiro, Junho-Agosto
-   • Redução em Fevereiro-Abril
-   • Fins de semana com maior incidência
+   • Picos em Março, Maio, Janeiro e Dezembro (anos completos 2023-2025)
+   • Mínimos em Fevereiro, Setembro e Novembro
+   • Fins de semana com maior incidência (sábado e domingo)
 
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -113,19 +122,28 @@ GRÁFICOS INTERATIVOS (29 arquivos):
   └─ 21_taxa_mortalidade_rodovia.html
 
 DADOS E SCRIPTS:
-  ├─ 📊 dados_completos.csv (25,780 registros de acidentes)
-  ├─ 🔧 analise_exploratoria.py (análise inicial)
+  ├─ 📊 dados_completos.csv (55.111 registros de acidentes, 2023-2026)
+  ├─ 🔧 raspar_powerbi_der.py (extrai o BI do DER/SP)
+  ├─ 🔧 consolidar_dados.py (gera dados_completos.csv)
+  ├─ 🔧 analise_exploratoria.py (análise inicial, lê dados_completos.csv)
   ├─ 🔧 gerar_graficos_1.py (7 gráficos básicos)
   ├─ 🔧 gerar_graficos_2.py (6 gráficos avançados)
   ├─ 🔧 gerar_graficos_3.py (5 gráficos estatísticos)
   ├─ 🔧 gerar_graficos_4.py (5 gráficos de padrões)
   ├─ 🔧 gerar_graficos_5.py (6 gráficos regionais)
+  ├─ 🔧 comum_graficos.py (cores, anos e funções comuns dos gráficos)
   └─ 🔧 gerar_relatorio_detalhado.py (relatório textual)
 
 ═══════════════════════════════════════════════════════════════════════════════
 
 🚀 COMO USAR
 ═══════════════════════════════════════════════════════════════════════════════
+
+ATUALIZAÇÃO DOS DADOS (ORDEM DOS PASSOS):
+   python raspar_powerbi_der.py   → dados/powerbi/*.csv
+   python consolidar_dados.py     → dados_completos.csv
+   python gerar_graficos_1.py ... gerar_graficos_5.py  → 29 gráficos HTML
+   python gerar_relatorio_detalhado.py / gerar_indice_graficos.py → relatórios texto
 
 OPÇÃO 1: DASHBOARD INTERATIVO (RECOMENDADO)
    1. Abra "index.html" em navegador web
@@ -174,15 +192,16 @@ Todos os 29 gráficos incluem:
 ═══════════════════════════════════════════════════════════════════════════════
 
 ETAPA 1: Extração de Dados
-  • Leitura de 3 arquivos Excel (2023, 2024, 2025)
-  • Consolidação em único dataframe
+  • Extração do BI do DER/SP (SIGOR) - 2023, 2024, 2025 e 2026 (até 15/12)
+  • Consolidação em único dataframe (dados_completos.csv)
   • Validação de integridade
+  • Planilhas xlsx 2023-2025 mantidas como base histórica
 
 ETAPA 2: Limpeza e Tratamento
   • Conversão de tipos de dados
   • Tratamento de valores ausentes
   • Normalização de colunas
-  • Remoção de dados incompletos (2024)
+  • Campo sentido: a partir de 2025 passou a usar pontos cardeais
 
 ETAPA 3: Análise Exploratória
   • Estatísticas descritivas
@@ -213,27 +232,34 @@ ETAPA 6: Relatórios
 🔍 ESTATÍSTICAS-CHAVE
 ═══════════════════════════════════════════════════════════════════════════════
 
-COMPARAÇÃO 2023 vs 2025:
-  Métrica                  2023        2025       Variação
-  ────────────────────────────────────────────────────────
-  Total Acidentes         14,389      11,307     -21.4%
-  Total Vítimas           13,076       7,822     -40.3%
-  Vítimas Leves            9,669       5,887     -39.1%
-  Vítimas Graves           2,663       1,382     -48.1%
-  Óbitos (Fatais)            744         552     -25.8%
+COMPARAÇÃO POR ANO (2026 até 15/12):
+  Métrica                  2023       2024       2025       2026
+  ──────────────────────────────────────────────────────────────
+  Total Acidentes        14.389     13.882     13.599     13.241
+  Total Vítimas          13.076     13.426      9.321      8.882
+  Vítimas Leves           9.669     10.029      7.023      6.647
+  Vítimas Graves          2.663      2.628      1.627      1.631
+  Óbitos (Fatais)           744        769        671        604
+  Sem vítima              5.208      4.460      6.994      7.041
+  Com vítima              8.519      8.727      6.040      5.682
+  Com vítima fatal          662        695        565        518
+
+  Variação 2026 vs 2023: acidentes -8,0% | vítimas -32,1% | leves -31,3% |
+  graves -38,8% | óbitos -18,8%. Atenção: a queda de vítimas leves/graves a
+  partir de 2025 coincide com mudança no registro de vítimas (cadastro
+  individual a partir de ~jun/2025); não indica melhora real de segurança.
   
   Métricas Estatísticas:
-  Taxa de Mortalidade      5.17%       4.88%     -0.3 p.p.
-  Média Vítimas/Acidente    0.91        0.69     -24.2%
-  Mediana Vítimas             1           0        0.0
-  Média Quilometragem      119.7       120.2     +0.4%
+  Taxa de Mortalidade     5,17%      5,54%      4,93%      4,56%
+  Média Vítimas/Acidente   0,91       0,97       0,69       0,67
+  Média Quilometragem     116,3      117,4      126,0      126,0
 
 TOP 5 RODOVIAS:
-  1. BR-55:    2,233 acidentes (8.7% do total)
-  2. BR-270:   2,074 acidentes (8.1% do total)
-  3. BR-304:     865 acidentes (3.4% do total)
-  4. BR-425:     748 acidentes (2.9% do total)
-  5. BR-332:     740 acidentes (2.9% do total)
+  1. Rodovia 55:    4.892 acidentes (8,9% do total)
+  2. Rodovia 270:   3.587 acidentes (6,5% do total)
+  3. Rodovia 304:   1.848 acidentes (3,4% do total)
+  4. Rodovia 320:   1.651 acidentes (3,0% do total)
+  5. Rodovia 425:   1.646 acidentes (3,0% do total)
 
 ═══════════════════════════════════════════════════════════════════════════════
 
@@ -251,7 +277,7 @@ TOP 5 RODOVIAS:
    • Implementar medidas de segurança estrutural
 
 3. SAZONALIDADE
-   • Aumentar operações em períodos de pico (jan, jun-ago)
+   • Aumentar operações em períodos de pico (jan, mar, mai, dez)
    • Campanhas preventivas em feriados e férias
    • Reduzir velocidade máxima em períodos críticos
 
@@ -325,7 +351,7 @@ Próximos Passos Recomendados:
 
 ═══════════════════════════════════════════════════════════════════════════════
 
-Data de Conclusão: 13 de Janeiro de 2026
+Dados atualizados em: 15/12/2026 (BI do DER/SP)
 Status Final: ✅ ANÁLISE COMPLETA E VALIDADA
 
 ═══════════════════════════════════════════════════════════════════════════════

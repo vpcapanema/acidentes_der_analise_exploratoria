@@ -2,51 +2,40 @@ import pandas as pd
 import numpy as np
 
 # Carregar dados
-df_total = pd.read_csv('dados_completos.csv')
-df_total['Data Abertura'] = pd.to_datetime(df_total['Data Abertura'], errors='coerce')
-df = df_total[df_total['Ano'].isin([2023, 2025])].copy()
+df_total = pd.read_csv('dados_completos.csv', low_memory=False)
+df_total['Data Abertura'] = pd.to_datetime(df_total['Data Abertura'], format='mixed', errors='coerce')
+df = df_total.copy()
 
 print("\n" + "="*80)
 print(" "*20 + "RELATÓRIO DETALHADO - ANÁLISE ACIDENTES DER")
 print("="*80 + "\n")
 
 # SEÇÃO 1: RESUMO GERAL
+anos = sorted(df['Ano'].unique())
+a0, a1 = anos[0], anos[-1]
+ult_data = df['Data Abertura'].max()
 print("\n📊 SEÇÃO 1: RESUMO GERAL DE DADOS\n")
 print(f"Total de Acidentes Analisados: {len(df):,}")
-print(f"Acidentes 2023: {len(df[df['Ano']==2023]):,}")
-print(f"Acidentes 2025: {len(df[df['Ano']==2025]):,}")
-print(f"Variação: {((len(df[df['Ano']==2025]) - len(df[df['Ano']==2023])) / len(df[df['Ano']==2023]) * 100):.1f}%")
+for a in anos:
+    print(f"Acidentes {a}: {len(df[df['Ano']==a]):,}")
+print(f"Variação {a1} vs {a0}: {((len(df[df['Ano']==a1]) - len(df[df['Ano']==a0])) / len(df[df['Ano']==a0]) * 100):+.1f}%")
 print(f"\nTotal de Vítimas: {int(df['Total de Vítimas'].sum()):,}")
-print(f"Vítimas 2023: {int(df[df['Ano']==2023]['Total de Vítimas'].sum()):,}")
-print(f"Vítimas 2025: {int(df[df['Ano']==2025]['Total de Vítimas'].sum()):,}")
+for a in anos:
+    print(f"Vítimas {a}: {int(df[df['Ano']==a]['Total de Vítimas'].sum()):,}")
+print(f"\nObservação: {a1} vai até {ult_data:%d/%m/%Y} (último mês incompleto).")
+print("Observação: a partir de 2025 o BI registra menos vítimas leves/graves e mais sinistros sem vítima")
+print("(mudança no registro de vítimas, cadastro individual a partir de ~jun/2025): é mudança de série,")
+print("não melhora real de segurança. A partir de 2025 o campo Sentido passou a usar pontos cardeais.")
 
 # SEÇÃO 2: ANÁLISE DE VÍTIMAS
 print("\n\n👥 SEÇÃO 2: ANÁLISE DETALHADA DE VÍTIMAS\n")
 
-vitimas_por_categoria = {
-    'Leve': int(df['Leve'].sum()),
-    'Grave': int(df['Grave'].sum()),
-    'Fatal': int(df['Fatal'].sum())
-}
+vitimas_ano = {a: {c: int(df[df['Ano']==a][c].sum()) for c in ['Leve', 'Grave', 'Fatal']} for a in anos}
 
-vitimas_2023 = {
-    'Leve': int(df[df['Ano']==2023]['Leve'].sum()),
-    'Grave': int(df[df['Ano']==2023]['Grave'].sum()),
-    'Fatal': int(df[df['Ano']==2023]['Fatal'].sum())
-}
-
-vitimas_2025 = {
-    'Leve': int(df[df['Ano']==2025]['Leve'].sum()),
-    'Grave': int(df[df['Ano']==2025]['Grave'].sum()),
-    'Fatal': int(df[df['Ano']==2025]['Fatal'].sum())
-}
-
+print(f"{'Categoria':10s}" + "".join(f"{a:>10d}" for a in anos) + f"{'Var. ' + str(a1) + '/' + str(a0):>16s}")
 for categoria in ['Leve', 'Grave', 'Fatal']:
-    var = ((vitimas_2025[categoria] - vitimas_2023[categoria]) / vitimas_2023[categoria] * 100)
-    print(f"{categoria}:")
-    print(f"  2023: {vitimas_2023[categoria]:,}")
-    print(f"  2025: {vitimas_2025[categoria]:,}")
-    print(f"  Variação: {var:+.1f}%\n")
+    var = (vitimas_ano[a1][categoria] - vitimas_ano[a0][categoria]) / vitimas_ano[a0][categoria] * 100
+    print(f"{categoria:10s}" + "".join(f"{vitimas_ano[a][categoria]:>10,}" for a in anos) + f"{var:>+15.1f}%")
 
 # SEÇÃO 3: RODOVIAS
 print("\n\n🛣️  SEÇÃO 3: ANÁLISE DE RODOVIAS\n")
@@ -95,12 +84,14 @@ for mes in range(1, 13):
 print("\n\n⚠️  SEÇÃO 7: ANÁLISE DE SEVERIDADE\n")
 
 print("Estatísticas de Severidade:\n")
-print(f"Taxa de Mortalidade (2023):  {(vitimas_2023['Fatal'] / len(df[df['Ano']==2023]) * 100):.2f}%")
-print(f"Taxa de Mortalidade (2025):  {(vitimas_2025['Fatal'] / len(df[df['Ano']==2025]) * 100):.2f}%")
-print(f"\nMédia de Vítimas por Acidente (2023): {df[df['Ano']==2023]['Total de Vítimas'].mean():.2f}")
-print(f"Média de Vítimas por Acidente (2025): {df[df['Ano']==2025]['Total de Vítimas'].mean():.2f}")
-print(f"\nMédiana de Vítimas (2023): {df[df['Ano']==2023]['Total de Vítimas'].median():.0f}")
-print(f"Mediana de Vítimas (2025): {df[df['Ano']==2025]['Total de Vítimas'].median():.0f}")
+for a in anos:
+    sub = df[df['Ano']==a]
+    print(f"{a}: taxa de mortalidade (óbitos/acidentes) {vitimas_ano[a]['Fatal'] / len(sub) * 100:.2f}% | "
+          f"média de vítimas por acidente {sub['Total de Vítimas'].mean():.2f} | mediana {sub['Total de Vítimas'].median():.0f}")
+
+print("\nClassificação dos acidentes por ano:")
+if 'Ocorrencia' in df.columns:
+    print(pd.crosstab(df['Ano'], df['Ocorrencia']).to_string())
 
 # SEÇÃO 8: CORRELAÇÕES
 print("\n\n🔗 SEÇÃO 8: CORRELAÇÕES ESTATÍSTICAS\n")
@@ -151,16 +142,21 @@ for idx, (rodovia, row) in enumerate(top_perigosas.iterrows(), 1):
 # SEÇÃO 11: CONCLUSÕES
 print("\n\n📋 SEÇÃO 11: CONCLUSÕES PRINCIPAIS\n")
 
-print("✅ PONTOS POSITIVOS:")
-print("  • Redução geral de acidentes (-21.4% entre 2023 e 2025)")
-print("  • Redução significativa de acidentes graves (-16.3%)")
-print("  • Redução geral de vítimas (-7.8%)")
+def pct(a, b):
+    return (a - b) / b * 100
+
+ac0, ac1 = len(df[df['Ano']==a0]), len(df[df['Ano']==a1])
+print("📌 LEITURA DOS NÚMEROS (com ressalvas de série):")
+print(f"  • Acidentes {a0}: {ac0:,} | {a1}: {ac1:,} ({pct(ac1, ac0):+.1f}%; {a1} até {ult_data:%d/%m})")
+print(f"  • Óbitos (vítimas fatais) {a0}: {vitimas_ano[a0]['Fatal']:,} | {a1}: {vitimas_ano[a1]['Fatal']:,} ({pct(vitimas_ano[a1]['Fatal'], vitimas_ano[a0]['Fatal']):+.1f}%)")
+print("  • Queda de vítimas leves/graves a partir de 2025 coincide com mudança no registro; não é melhora comprovada")
 
 print("\n⚠️  PONTOS DE ATENÇÃO:")
-print("  • Taxa de mortalidade permanece elevada e com aumento relativo")
+print("  • Taxa de mortalidade permanece elevada")
 print("  • 10 rodovias concentram grande proporção de acidentes perigosos")
 print("  • Sazonalidade pronunciada com picos em períodos específicos")
-print("  • Acorrelação positiva entre certos tipos de acidentes e vítimas graves")
+print("  • Correlação positiva entre certos tipos de acidentes e vítimas graves")
+print(f"  • {a1} é parcial (até {ult_data:%d/%m/%Y}); comparar com cautela")
 
 print("\n💡 RECOMENDAÇÕES:")
 print("  1. Foco intensivo em rodovias de risco crítico (top 10)")
@@ -177,12 +173,20 @@ print("="*80 + "\n")
 with open('RELATORIO_DETALHADO.txt', 'w', encoding='utf-8') as f:
     f.write("RELATÓRIO DETALHADO - ANÁLISE ACIDENTES DER\n")
     f.write("="*80 + "\n\n")
-    f.write(f"Data de Geração: 13 de Janeiro de 2026\n")
+    f.write(f"Base: dados_completos.csv (BI do DER/SP, SIGOR), extração até {ult_data:%d/%m/%Y}\n")
     f.write(f"Total de Acidentes: {len(df):,}\n")
     f.write(f"Total de Vítimas: {int(df['Total de Vítimas'].sum()):,}\n")
-    f.write(f"Períodos Analisados: 2023 e 2025\n\n")
-    f.write(f"Este documento contém análise exploratória completa de {len(df):,} acidentes,\n")
-    f.write(f"consolidados de 3 anos de dados (2023, 2024, 2025), com foco em 2023 e 2025.\n")
-    f.write(f"Total de 29 gráficos interativos foram gerados para visualização dos padrões.\n")
+    f.write(f"Total de Vítimas Fatais: {int(df['Fatal'].sum()):,}\n")
+    f.write(f"Períodos Analisados: {a0} a {a1}\n\n")
+    f.write("Por ano (acidentes | leves | graves | fatais | total de vítimas):\n")
+    for a in anos:
+        sub = df[df['Ano']==a]
+        f.write(f"  {a}: {len(sub):,} | {int(sub['Leve'].sum()):,} | {int(sub['Grave'].sum()):,} | {int(sub['Fatal'].sum()):,} | {int(sub['Total de Vítimas'].sum()):,}\n")
+    f.write(f"\nEste documento contém análise exploratória de {len(df):,} acidentes,\n")
+    f.write(f"consolidados de {len(anos)} anos de dados ({', '.join(str(a) for a in anos)}).\n")
+    f.write("Ressalvas: (1) a partir de 2025 o BI registra menos vítimas leves/graves e mais sinistros sem vítima\n")
+    f.write("(mudança no registro de vítimas, cadastro individual a partir de ~jun/2025), o que não indica melhora real;\n")
+    f.write(f"(2) {a1} vai até {ult_data:%d/%m/%Y}, com o último mês incompleto; (3) a partir de 2025 o campo sentido usa pontos cardeais.\n")
+    f.write("Total de 29 gráficos interativos foram gerados para visualização dos padrões.\n")
 
 print("✓ Relatório salvo em: RELATORIO_DETALHADO.txt")

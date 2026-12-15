@@ -1,10 +1,17 @@
+import pandas as pd
 from docx import Document
 from docx.shared import Inches, Pt
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
+# Dados lidos da base consolidada (sem anos nem totais fixos)
+_dados = pd.read_csv("dados_completos.csv", low_memory=False)
+ANO_INI, ANO_FIM = int(_dados["Ano"].min()), int(_dados["Ano"].max())
+PERIODO = f"{ANO_INI} a {ANO_FIM}"
+N_REGISTROS = f"{len(_dados):,}".replace(",", ".")
+
 figures = [
     (1, r"figuras/fig01_index.png", "Página inicial do dashboard (index.html)"),
-    (2, r"figuras/fig02_total_acidentes_ano.png", "Total de acidentes por ano (2023–2025)"),
+    (2, r"figuras/fig02_total_acidentes_ano.png", f"Total de acidentes por ano ({ANO_INI}–{ANO_FIM})"),
     (3, r"figuras/fig03_vitimas_gravidade.png", "Distribuição de vítimas por gravidade"),
     (4, r"figuras/fig04_rodovias_acidentes.png", "Top rodovias com mais acidentes"),
     (5, r"figuras/fig05_heatmap_rodovia_mes.png", "Heatmap rodovia × mês"),
@@ -13,6 +20,7 @@ figures = [
 ]
 
 repo = r"C:\vpcapanema\acidentes-der-analise-exploratoria"
+
 
 # Create document
 _doc = Document()
@@ -50,7 +58,7 @@ for num, path, caption in figures:
 _doc.add_heading("1. Resumo Executivo", level=1)
 _doc.add_paragraph(
     "No período de 11/12/2025 a 11/01/2026 foi desenvolvida a plataforma "
-    "'Análise de Acidentes DER-SP', com consolidação de dados de 2023 a 2025 "
+    f"'Análise de Acidentes DER-SP', com consolidação de dados de {PERIODO} "
     "e geração de 29 gráficos interativos. A aplicação permite análise temporal, "
     "geográfica e de severidade, oferecendo subsídios para decisões baseadas em dados. "
     "A visão geral da aplicação é apresentada na Figura 1."
@@ -146,7 +154,7 @@ _doc.add_heading("5. Entregáveis", level=1)
 _doc.add_paragraph(
     "• 29 gráficos interativos em HTML\n"
     "• 3 portais web (index, portal, dashboard)\n"
-    "• Dataset consolidado com 39.578 registros\n"
+    f"• Dataset consolidado com {N_REGISTROS} registros\n"
     "• Documentação e relatórios HTML\n"
 )
 

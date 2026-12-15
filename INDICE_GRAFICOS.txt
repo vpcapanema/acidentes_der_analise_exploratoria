@@ -11,14 +11,14 @@ TOTAL: 29 Gráficos em 6 Categorias
   1. Total de Acidentes por Ano
      Arquivo: 01_total_acidentes_por_ano.html
      Tipo: Bar Chart
-     Descrição: Comparação visual do total de acidentes entre 2023 e 2025
+     Descrição: Comparação visual do total de acidentes entre 2023 e 2026
      Variáveis: Ano, Quantidade
 
   2. Vítimas por Tipo de Gravidade
      Arquivo: 02_vitimas_por_gravidade.html
      Tipo: Grouped Bar Chart
      Descrição: Comparação de vítimas leves, graves e fatais entre os anos
-     Variáveis: Gravidade, 2023, 2025
+     Variáveis: Gravidade, 2023, 2024, 2025, 2026
 
   3. Total de Vítimas por Ano
      Arquivo: 03_total_vitimas_por_ano.html
@@ -35,8 +35,8 @@ TOTAL: 29 Gráficos em 6 Categorias
   5. Resumo Estatístico Comparativo
      Arquivo: 29_resumo_estatistico.html
      Tipo: Grouped Bar Chart
-     Descrição: Estatísticas-chave comparadas entre 2023 e 2025
-     Variáveis: Métrica, 2023, 2025
+     Descrição: Estatísticas-chave comparadas entre 2023 e 2026
+     Variáveis: Métrica, 2023, 2024, 2025, 2026
 
 ────────────────────────────────────────────────────────────────────────────────
 📊 ANÁLISE DE VÍTIMAS (5 gráficos)
@@ -48,7 +48,7 @@ TOTAL: 29 Gráficos em 6 Categorias
      Descrição: Box plot da distribuição de severidade dos acidentes
      Variáveis: Índice, Ano
 
-  2. Comparação de Vítimas 2023 vs 2025
+  2. Comparação de Vítimas 2023 a 2026
      Arquivo: 14_comparacao_vitimas.html
      Tipo: Grouped Bar Chart
      Descrição: Comparação lado a lado das categorias de vítimas
@@ -79,7 +79,7 @@ TOTAL: 29 Gráficos em 6 Categorias
   1. Série Temporal: Acidentes por Mês
      Arquivo: 08_serie_temporal_acidentes.html
      Tipo: Line Chart
-     Descrição: Evolução mensal de acidentes ao longo de 2023 e 2025
+     Descrição: Evolução mensal de acidentes ao longo de 2023 a 2026 (2026 até 15/12)
      Variáveis: Data, Acidentes, Ano
 
   2. Série Temporal: Total de Vítimas por Mês
@@ -92,7 +92,7 @@ TOTAL: 29 Gráficos em 6 Categorias
      Arquivo: 16_acidentes_dia_semana.html
      Tipo: Grouped Bar Chart
      Descrição: Comparação de frequência de acidentes por dia da semana
-     Variáveis: Dia, 2023, 2025
+     Variáveis: Dia, 2023, 2024, 2025, 2026
 
   4. Análise Sazonal: Acidentes vs Óbitos
      Arquivo: 22_analise_sazonal.html
@@ -103,7 +103,7 @@ TOTAL: 29 Gráficos em 6 Categorias
   5. Taxa de Variação Mensal
      Arquivo: 26_tendencia_variacao_mensal.html
      Tipo: Bar Chart
-     Descrição: Percentual de variação de acidentes 2025 vs 2023
+     Descrição: Percentual de variação mensal de acidentes em relação ao ano anterior (2024 vs 2023, 2025 vs 2024, 2026 vs 2025; dezembro de 2026 omitido por ser parcial)
      Variáveis: Período, Variação %
 
 ────────────────────────────────────────────────────────────────────────────────
@@ -120,7 +120,7 @@ TOTAL: 29 Gráficos em 6 Categorias
      Arquivo: 06_acidentes_por_regional.html
      Tipo: Grouped Bar Chart
      Descrição: Distribuição de acidentes entre regionais da DER
-     Variáveis: Regional, 2023, 2025
+     Variáveis: Regional, 2023, 2024, 2025, 2026
 
   3. Distribuição de Acidentes por Quilometragem
      Arquivo: 12_distribuicao_km.html
@@ -138,7 +138,7 @@ TOTAL: 29 Gráficos em 6 Categorias
      Arquivo: 15_densidade_km.html
      Tipo: Grouped Bar Chart
      Descrição: Comparação de acidentes em faixas de km de 50 em 50
-     Variáveis: Faixa KM, 2023, 2025
+     Variáveis: Faixa KM, 2023, 2024, 2025, 2026
 
   6. Heatmap Regional
      Arquivo: 24_heatmap_regional.html
@@ -172,7 +172,7 @@ TOTAL: 29 Gráficos em 6 Categorias
      Arquivo: 07_tipos_ocorrencias.html
      Tipo: Grouped Bar Chart
      Descrição: Tipos de ocorrências registradas nos acidentes
-     Variáveis: Ocorrência, 2023, 2025
+     Variáveis: Ocorrência, 2023, 2024, 2025, 2026
 
   5. Matriz: Rodovia x Tipo de Acidente
      Arquivo: 28_matriz_rodovia_tipo.html
