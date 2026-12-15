@@ -49,6 +49,7 @@
   const RENDER_LINHAS = L.canvas({ padding: 0.3, tolerance: 6 });
   // Classes de sinistro exibidas NO MAPA (botões da barra do mapa; não alteram os filtros do painel)
   const VIS = new Set([0, 1, 2]);
+  const segCls = new Map(); // subtrecho selecionado -> classe clicada no gráfico (0 sem vítima, 1 com vítima, 2 fatal)
   const idxVis = (i) => VIS.has(D.ev.cls[i]);
   // rampa de um tom só: a da classe quando só uma está ativa; o azul-marinho do cartão "Total" quando há várias
   const rampaVis = () => (VIS.size === 1 ? RAMPA['sev' + [...VIS][0]] : RAMPA.total);
@@ -438,7 +439,12 @@
         style: (ft) => {
           const k = ft.properties.i, v = cont.get(k) || 0;
           const sel = selMun && selMun.has(k);
-          return { color: sel ? '#000000' : '#ffffff', weight: sel ? 3.5 : 0.6, dashArray: sel ? '6 3' : null, fillColor: corSeq(v, max), fillOpacity: v ? 0.85 : 0.35 };
+          const R = rampaVis(), corMun = corSeq(v, max);
+          if (selMun && selMun.size) {
+            return sel ? { color: R[R.length - 1], weight: 3, fillColor: corMun, fillOpacity: 1 }
+              : { color: '#ffffff', weight: 0.6, fillColor: corMun, fillOpacity: 0.12 };
+          }
+          return { color: '#ffffff', weight: 0.6, fillColor: corMun, fillOpacity: v ? 0.85 : 0.35 };
         },
         onEachFeature: (ft, lyr) => {
           const k = ft.properties.i;
@@ -478,15 +484,23 @@
     const nMax = Math.max(1, ...[...st.values()].map((x) => x.n));
     const pesoBase = () => { const z = mapa.getZoom(); return z <= 7 ? 2 : z <= 9 ? 2.8 : z <= 11 ? 3.6 : 5; };
     const selSeg = F.seg;
+    const haSel = !!(selSeg && selSeg.size);
     const estilo = (p) => {
       const w = pesoBase(), s0 = st.get(p.i);
-      // seleção = estado de interface (preto), não cor de dado
-      if (selSeg && selSeg.has(p.i)) return { color: '#000000', weight: w + 4, opacity: 1 };
+      if (haSel) {
+        // com seleção: o subtrecho escolhido fica forte, na cor da classe clicada no gráfico;
+        // os demais ficam quase transparentes (mantêm a própria cor, só esmaecida)
+        if (selSeg.has(p.i)) {
+          const c = segCls.has(p.i) ? segCls.get(p.i) : (s0 ? pior(s0) : 0);
+          return { color: COR_SEV[c], weight: w + 5, opacity: 1 };
+        }
+        return { color: s0 ? COR_SEV[pior(s0)] : COR_SEM_DADO, weight: w, opacity: 0.12 };
+      }
       if (!s0) return { color: COR_SEM_DADO, weight: w * 0.8, opacity: 0.9 };
       return { color: COR_SEV[pior(s0)], weight: w + 2.2 * Math.sqrt(s0.n / nMax), opacity: 1 };
     };
     const contorno = L.geoJSON(malhaGeo, { renderer: RENDER_LINHAS, interactive: false,
-      style: () => ({ color: '#6f7c87', weight: pesoBase() + 1.4, opacity: 0.45 }) });
+      style: () => ({ color: '#6f7c87', weight: pesoBase() + 1.4, opacity: haSel ? 0.05 : 0.45 }) });
     const cores = L.geoJSON(malhaGeo, {
       renderer: RENDER_LINHAS,
       style: (ft) => estilo(ft.properties),
@@ -497,7 +511,12 @@
       },
     });
     camadaMalha = L.layerGroup([contorno, cores]).addTo(mapa);
-    const aoZoom = () => { contorno.setStyle({ weight: pesoBase() + 1.4 }); cores.eachLayer((l) => l.setStyle(estilo(l.feature.properties))); };
+    if (haSel) cores.eachLayer((l) => { if (selSeg.has(l.feature.properties.i)) l.bringToFront(); });
+    const aoZoom = () => {
+      contorno.setStyle({ weight: pesoBase() + 1.4 });
+      cores.eachLayer((l) => l.setStyle(estilo(l.feature.properties)));
+      if (haSel) cores.eachLayer((l) => { if (selSeg.has(l.feature.properties.i)) l.bringToFront(); });
+    };
     mapa.off('zoomend', camadaMalha._aoZoom || (() => {}));
     camadaMalha._aoZoom = aoZoom; mapa.on('zoomend', aoZoom);
     camadaMalha.on('remove', () => mapa.off('zoomend', aoZoom));
@@ -526,7 +545,7 @@
     const f = malhaGeo && malhaGeo.features[k];
     if (f) mapa.fitBounds(L.geoJSON(f).getBounds(), { padding: [40, 40], maxZoom: 13 });
   }
-  window.__pnFiltrarTrecho = (k) => { mapa.closePopup(); alternar('seg', k, true); };
+  window.__pnFiltrarTrecho = (k) => { mapa.closePopup(); segCls.delete(k); alternar('seg', k, true); };
 
   // ---------------------------------------------------------------- gráficos
   const LAYOUT = (extra = {}) => ({
@@ -665,6 +684,7 @@
       traces.forEach((t) => { t.customdata = t.customdata.map((tot, j) => tot + '<br>' + detalhe[j]); t.hovertemplate = t.hovertemplate.replace('Total: %{customdata:,}', 'Total: %{customdata}'); });
       plot('g-trechos', traces, LAYOUT({ barmode: 'stack', margin: { l: 150, r: 14, t: 8, b: 30 }, bargap: 0.2 }), (p) => {
         const k = ids[p.pointIndex];
+        segCls.set(k, p.curveNumber);
         alternar('seg', k, true);
         if (F.seg && F.seg.has(k)) setTimeout(() => focarTrecho(k), 80);
       });
