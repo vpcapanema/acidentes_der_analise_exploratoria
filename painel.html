@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Integrado de Sinistros e Vítimas — Análise de Acidentes Rodoviários</title>
+    <link rel="stylesheet" href="referencias/style_global_reset_base.css">
+    <link rel="stylesheet" href="referencias/pli_overrides.css">
+    <style>
+        body.has-sigma-navbar {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: var(--sigma-page-background);
+        }
+        .sigma-main {
+            flex: 1;
+            max-width: var(--sigma-page-max-width);
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 var(--pli-space-xl) var(--pli-space-3xl);
+        }
+        .page-hero {
+            width: min(1400px, calc(100vw - 32px));
+            max-width: none;
+            position: relative;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--pli-deep) 0%, var(--pli-navy) 60%, var(--pli-blue) 100%);
+            border-radius: 8px;
+            min-height: 144px;
+            padding: 24px;
+            margin: 45px auto 24px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,.08);
+        }
+        .page-hero__icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--pli-green);
+            font-size: 24px;
+            line-height: 1;
+        }
+        .page-hero__icon svg { width: 1em; height: 1em; fill: currentColor; }
+        .page-hero h1 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9.6px;
+            color: var(--pli-white);
+            font-family: "Segoe UI", "Aptos", "Helvetica Neue", Arial, sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.55;
+            margin: 0 0 5.6px;
+            text-align: center;
+        }
+        .page-hero p {
+            color: var(--pli-white);
+            font-family: "Segoe UI", "Aptos", "Helvetica Neue", Arial, sans-serif;
+            font-size: 13.44px;
+            line-height: 1.55;
+            text-align: center;
+            margin: 0;
+        }
+        .page-hero__badge {
+            display: block;
+            margin-top: 3.2px;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: none;
+            color: var(--pli-white);
+            font-family: "Segoe UI", "Aptos", "Helvetica Neue", Arial, sans-serif;
+            font-size: 13.44px;
+            font-weight: 600;
+            line-height: 1.55;
+            letter-spacing: .336px;
+        }
+        @media (max-width: 768px) {
+            .page-hero h1 { font-size: 18.4px; }
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--pli-space-md);
+            margin-bottom: var(--pli-space-xl);
+        }
+        .sigma-container-card {
+            background: var(--pli-white);
+            border-radius: var(--pli-radius-md);
+            box-shadow: var(--pli-shadow-card);
+            padding: var(--pli-space-lg) var(--pli-space-md);
+            text-align: center;
+            border-top: 3px solid var(--pli-blue);
+            transition: transform var(--pli-transition-base), box-shadow var(--pli-transition-base);
+        }
+        .sigma-container-card:hover { transform: translateY(-4px); box-shadow: var(--pli-shadow-hover); }
+        .sigma-container-card__value {
+            font-size: var(--pli-fs-2xl);
+            font-weight: var(--pli-fw-extrabold);
+            color: var(--pli-deep);
+            font-family: var(--pli-font-primary);
+            line-height: 1.1;
+            margin-bottom: 6px;
+        }
+        .sigma-container-card__label { font-size: var(--pli-fs-sm); color: var(--pli-text-muted); font-weight: var(--pli-fw-medium); }
+        .section-title {
+            font-size: var(--pli-fs-h2);
+            font-weight: var(--pli-fw-bold);
+            color: var(--pli-navy);
+            text-align: left;
+            margin-bottom: var(--pli-space-lg);
+            padding-bottom: var(--pli-space-sm);
+            border-bottom: 2px solid var(--pli-gray-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title svg { width: 20px; height: 20px; fill: var(--pli-blue); flex-shrink: 0; }
+        .years-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--pli-space-md);
+            margin-bottom: var(--pli-space-xl);
+        }
+        .year-card {
+            background: var(--pli-white);
+            border-radius: var(--pli-radius-md);
+            box-shadow: var(--pli-shadow-card);
+            padding: var(--pli-space-lg);
+            text-align: center;
+            border-left: 4px solid var(--pli-navy);
+            transition: border-color var(--pli-transition-base), box-shadow var(--pli-transition-base);
+        }
+        .year-card:hover { border-left-color: var(--pli-green); box-shadow: var(--pli-shadow-hover); }
+        .year-card__number {
+            font-size: var(--pli-fs-xl);
+            font-weight: var(--pli-fw-extrabold);
+            color: var(--pli-deep);
+            font-family: var(--pli-font-primary);
+            margin-bottom: var(--pli-space-sm);
+        }
+        .year-card__stats { display: flex; flex-direction: column; gap: 6px; }
+        .year-card__stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: var(--pli-fs-sm);
+            color: var(--pli-text-muted);
+            border-bottom: 1px solid var(--pli-gray-light);
+            padding-bottom: 4px;
+        }
+        .year-card__stat-row strong { color: var(--pli-navy); }
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--pli-space-lg);
+            margin-bottom: var(--pli-space-xl);
+        }
+        .nav-card {
+            background: var(--pli-white);
+            border-radius: var(--pli-radius-md);
+            box-shadow: var(--pli-shadow-card);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: transform var(--pli-transition-base), box-shadow var(--pli-transition-base);
+        }
+        .nav-card:hover { transform: translateY(-4px); box-shadow: var(--pli-shadow-hover); }
+        .nav-card__header {
+            background: linear-gradient(135deg, var(--pli-deep) 0%, var(--pli-navy) 100%);
+            padding: var(--pli-space-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--pli-space-sm);
+        }
+        .nav-card__icon {
+            width: 44px; height: 44px;
+            background: rgba(255,255,255,0.15);
+            border-radius: var(--pli-radius-sm);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .nav-card__icon svg { width: 22px; height: 22px; fill: var(--pli-green); }
+        .nav-card__title { color: var(--pli-white); font-size: var(--pli-fs-md); font-weight: var(--pli-fw-bold); text-align: left; }
+        .nav-card__body { padding: var(--pli-space-lg); flex: 1; display: flex; flex-direction: column; }
+        .nav-card__body p { font-size: var(--pli-fs-sm); color: var(--pli-text-muted); text-align: left; margin-bottom: var(--pli-space-sm); }
+        .nav-card__features { list-style: none; padding: 0; margin: 0 0 var(--pli-space-md); flex: 1; }
+        .nav-card__features li { font-size: var(--pli-fs-sm); color: var(--pli-text-muted); padding: 4px 0; display: flex; align-items: center; gap: 6px; }
+        .nav-card__features li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--pli-green); flex-shrink: 0; }
+        .nav-card__btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--pli-gradient-btn); color: var(--pli-white);
+            padding: 10px 20px; border-radius: var(--pli-radius-sm);
+            font-size: var(--pli-fs-sm); font-weight: var(--pli-fw-semibold);
+            transition: opacity var(--pli-transition-base); width: fit-content;
+        }
+        .nav-card__btn:hover { opacity: 0.88; }
+        .resources-bar {
+            background: var(--pli-white);
+            border-radius: var(--pli-radius-md);
+            box-shadow: var(--pli-shadow-card);
+            padding: var(--pli-space-lg);
+            display: flex; align-items: center; gap: var(--pli-space-lg); flex-wrap: wrap;
+            margin-bottom: var(--pli-space-xl);
+        }
+        .resources-bar__label { font-size: var(--pli-fs-sm); font-weight: var(--pli-fw-semibold); color: var(--pli-navy); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+        .resources-bar__label svg { width: 16px; height: 16px; fill: var(--pli-blue); }
+        .resources-bar__divider { width: 1px; height: 20px; background: var(--pli-gray-light); }
+        .resources-bar__link { display: inline-flex; align-items: center; gap: 6px; font-size: var(--pli-fs-sm); color: var(--pli-blue); font-weight: var(--pli-fw-medium); transition: color var(--pli-transition-base); }
+        .resources-bar__link:hover { color: var(--pli-green-dark); }
+        .resources-bar__link svg { width: 14px; height: 14px; fill: currentColor; }
+        @media (max-width: 900px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .years-grid { grid-template-columns: 1fr; }
+            .nav-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            .sigma-main { padding: 0 var(--pli-space-md) var(--pli-space-2xl); }
+        }
+    </style>
+
+<style id="sigma-hero-standard">
+.hero,.page-hero{width:100%!important;max-width:100%!important;position:static!important;left:auto!important;transform:none!important;box-sizing:border-box!important;min-height:144px!important;margin:45px 0 24px!important;padding:24px!important;border:0!important;border-radius:8px!important;background:linear-gradient(135deg,#003b5a 0%,#1c3d59 60%,#116593 100%)!important;box-shadow:0 2px 12px rgba(0,0,0,.08)!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:0!important}
+.hero h1,.page-hero h1,.page-hero__text h1{display:flex!important;align-items:center!important;justify-content:center!important;gap:9.6px!important;margin:0 0 5.6px!important;color:#fff!important;font-family:"Segoe UI","Aptos","Helvetica Neue",Arial,sans-serif!important;font-size:24px!important;font-weight:700!important;line-height:1.55!important;text-align:center!important}
+.hero p,.page-hero p,.page-hero__text p{margin:0!important;color:#fff!important;font-family:"Segoe UI","Aptos","Helvetica Neue",Arial,sans-serif!important;font-size:13.44px!important;line-height:1.55!important;text-align:center!important}
+.page-hero__icon{display:inline-flex!important;width:auto!important;height:auto!important;align-items:center!important;justify-content:center!important;border-radius:0!important;background:none!important;color:#3ec26e!important;font-size:24px!important;line-height:1!important;flex:none!important}
+.page-hero__icon svg{width:1em!important;height:1em!important;fill:currentColor!important}.page-hero__icon img{display:block!important;width:1em!important;height:1em!important;object-fit:contain!important}.page-hero__badge{display:block!important;margin-top:3.2px!important;padding:0!important;border:0!important;background:none!important;color:#fff!important;font:600 13.44px/1.55 "Segoe UI","Aptos","Helvetica Neue",Arial,sans-serif!important;letter-spacing:.336px!important}
+@media(max-width:768px){.hero h1,.page-hero h1,.page-hero__text h1{font-size:18.4px!important}}
+</style>
+<link rel="stylesheet" href="static/pli-page-hero.css?v=20261211">
+<script src="static/pli-page-hero.js?v=20261211" defer></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="icon" href="identidade-visual/favicon.ico">
+<link rel="stylesheet" href="static/painel.css?v=20261215j">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script src="static/painel.js?v=20261215j" defer></script>
+</head>
+<body class="has-sigma-navbar">
+
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap");
+
+  .govsp-blue {
+
+    background: #034ea2
+  }
+
+  .govsp-black {
+
+    background: #000
+  }
+
+  .govsp-gray {
+
+    background: #4d4d4f
+  }
+
+  .govsp-white {
+
+    background: #fff
+  }
+
+  img.govsp-icon-social:hover {
+
+    filter: drop-shadow(1);
+
+    box-shadow: inset 0 0 0 20px #e6e4e4;
+
+    border-radius: 3px
+  }
+
+  .govsp-link:hover {
+
+    background: #444 !important;
+
+    color: #fff;
+
+    border-color: #444;
+
+    text-decoration: none !important
+  }
+
+  .govsp-link.digital:hover {
+
+    background: #808080 !important;
+
+    color: #fff !important;
+
+    text-decoration: none !important
+  }
+
+  p.govsp-social {
+
+    color: #444;
+
+    font-size: 12px !important;
+
+    margin-top: 0;
+
+    height: 0;
+
+    padding-right: 20px;
+
+    margin-bottom: 10px;
+
+    padding-left: 8px;
+
+    display: flex
+  }
+
+  div#separador-nav {
+
+    background-color: gray;
+
+    margin: 0 25px 0 10px;
+
+    height: 25px;
+
+    width: 1px !important
+  }
+
+  ::-moz-selection {
+
+    background: #666;
+
+    text-shadow: none;
+
+    color: #fff
+  }
+
+  ::selection {
+
+    background: #666;
+
+    text-shadow: none;
+
+    color: #fff
+  }
+
+  .govsp-link {
+
+    font-size: 12px;
+
+    color: gray;
+
+    border: 1px solid;
+
+    border-radius: 16px;
+
+    padding: 6px 10px;
+
+    margin-right: 80px;
+
+    text-decoration: none
+  }
+
+  .govsp-link.digital {
+
+    font-size: 14px;
+
+    color: #000;
+
+    padding: 3px 10px;
+
+    font-weight: 500
+  }
+
+  @media only screen {
+
+    #govsp-topbarGlobal {
+
+      width: 100%;
+
+      display: block;
+
+      box-sizing: border-box;
+
+      z-index: 0;
+
+      position: relative
+    }
+
+    #govsp-topbarGlobal * {
+
+      box-sizing: border-box;
+
+      font-family: 'Montserrat', verdana, sans-serif
+    }
+
+    #govsp-topbarGlobal.blu-e {
+
+      background-color: #fff
+    }
+
+    #govsp-topbarGlobal.gre-y {
+
+      background-color: #ccc
+    }
+
+    #govsp-topbarGlobal.yello-w {
+
+      background-color: #fc0
+    }
+
+    #govsp-topbarGlobal.re-d {
+
+      background-color: red
+    }
+
+    #govsp-topbarGlobal.blac-k {
+
+      background-color: #11161d
+    }
+
+    #govsp-topbarGlobal #topbarGlobal {
+
+      width: 100%;
+
+      max-width: 968px;
+
+      margin: auto;
+
+      font-size: 0;
+
+      text-align: right
+    }
+
+    #govsp-topbarGlobal #topbarLink {
+
+      font-size: 20px;
+
+      font-weight: 700;
+
+      width: auto;
+
+      text-align: left
+    }
+
+    #govsp-topbarGlobal #topbarLink a {
+
+      text-decoration: none;
+
+      padding: 5px
+    }
+
+    #govsp-topbarGlobal #topbarLink a:active,
+    #govsp-topbarGlobal #topbarLink a:visited {
+
+      color: inherit
+    }
+
+    #govsp-topbarGlobal #topbarLink a:hover {
+
+      cursor: pointer;
+
+      text-decoration: underline
+    }
+
+    #govsp-topbarGlobal.blac-k #topbarLink a,
+    #govsp-topbarGlobal.blu-e #topbarLink a,
+    #govsp-topbarGlobal.re-d #topbarLink a {
+
+      color: #fff
+    }
+
+    #govsp-topbarGlobal.blac-k #topbarLink a,
+    #govsp-topbarGlobal.re-d #topbarLink a,
+    #govsp-topbarGlobal.whit-e #topbarLink a {
+
+      color: #000
+    }
+
+    #govsp-topbarGlobal.gre-y #topbarLink a,
+    #govsp-topbarGlobal.yello-w #topbarLink a {
+
+      color: #000
+    }
+
+    #govsp-topbarGlobal #topbarMenu,
+    #govsp-topbarGlobal #topbarOpen {
+
+      font-size: 13px;
+
+      color: #fff;
+
+      padding: 0;
+
+      margin: 0
+    }
+
+    #govsp-topbarGlobal #topbarMenu li,
+    #govsp-topbarGlobal #topbarOpen li {
+
+      display: block
+    }
+
+    #govsp-topbarGlobal #topbarMenu br+li,
+    #govsp-topbarGlobal #topbarOpen br+li {
+
+      padding: 4px 8px;
+
+      margin-top: -8px;
+
+      cursor: default;
+
+      font-weight: 700
+    }
+
+    #govsp-topbarGlobal #topbarMenu a,
+    #govsp-topbarGlobal #topbarOpen a {
+
+      display: block;
+
+      width: 100%;
+
+      color: #fff;
+
+      text-decoration: none;
+
+      line-height: 1.3;
+
+      padding: 4px 8px
+    }
+
+    #govsp-topbarGlobal #topbarMenu a:hover,
+    #govsp-topbarGlobal #topbarOpen a:hover {
+
+      background-color: rgba(166, 166, 166, .6)
+    }
+
+    #govsp-topbarGlobal #topbarOpen>li {
+
+      position: relative;
+
+      margin: 0 10px 0 0
+    }
+
+    #govsp-topbarGlobal #topbarOpen>li span {
+
+      font-size: 22px;
+
+      line-height: 0;
+
+      font-weight: 400;
+
+      display: inline-block;
+
+      vertical-align: text-top;
+
+      margin-top: 4px;
+
+      width: 13px
+    }
+
+    #govsp-topbarGlobal #topbarOpen.topbarOpening #topbarMenu {
+
+      display: block !important
+    }
+
+    #govsp-topbarGlobal #topbarMenu {
+
+      margin-left: 0;
+
+      overflow-y: auto;
+
+      position: absolute;
+
+      left: 0;
+
+      height: 450px;
+
+      width: 350px;
+
+      text-align: left;
+
+      background-color: #999;
+
+      background: -webkit-gradient(linear, left top, left bottom, from(#999), to(#11161d));
+
+      background: -webkit-linear-gradient(top, #999, #11161d);
+
+      background: -moz-linear-gradient(top, #999, #11161d);
+
+      background: -ms-linear-gradient(top, #999, #11161d);
+
+      background: -o-linear-gradient(top, #999, #11161d);
+
+      background: linear-gradient(to bottom, #999, #11161d);
+
+      border-radius: 0 10px 10px 0
+    }
+
+    #govsp-topbarGlobal #topbarMenu::-webkit-scrollbar-track {
+
+      -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, .3);
+
+      border-radius: 10px;
+
+      background-color: #a6a6a6
+    }
+
+    #govsp-topbarGlobal #topbarMenu::-webkit-scrollbar {
+
+      width: 10px;
+
+      border-radius: 10px;
+
+      background-color: #f2f2f2
+    }
+
+    #govsp-topbarGlobal #topbarMenu::-webkit-scrollbar-thumb {
+
+      background-color: #d9d9d9
+    }
+
+  }
+
+  @media only screen and (max-width: 968px) {
+
+    #govsp-topbarGlobal #topbarMenu {
+
+      left: inherit;
+
+      right: 0
+    }
+
+    #govsp-topbarGlobal #topbarLink {
+
+      width: 47%
+    }
+
+  }
+
+  @media only screen and (min-width: 768px) {
+
+    #govsp-topbarGlobal {
+
+      padding: 0
+    }
+
+    #govsp-topbarGlobal #topbarGlobal {
+
+      min-width: 84px;
+
+      min-height: 80px
+    }
+
+    #govsp-topbarGlobal #topbarLink,
+    #govsp-topbarGlobal #topbarLogo,
+    #govsp-topbarGlobal #topbarOpen {
+
+      display: inline-block;
+
+      vertical-align: middle
+    }
+
+    #govsp-topbarGlobal #topbarLogo {
+
+      background-repeat: no-repeat;
+
+      min-width: 84px;
+
+      min-height: 60px;
+
+      background-position: center right;
+
+      padding: 16.5px 0;
+
+      width: 18%
+    }
+
+  }
+
+  @media only screen and (max-width: 480px) {
+
+    #govsp-topbarGlobal #topbarLink.govsp-blue {
+
+      padding: 20px 16px 0 2% !important
+    }
+
+  }
+
+  @media only screen and (max-width: 460px) {
+
+    a.govsp-link {
+
+      margin-right: 10px
+    }
+
+    a.govsp-link:hover {
+
+      background: #444 !important;
+
+      text-decoration: none !important
+    }
+
+  }
+
+  @media only screen and (max-width: 400px) {
+
+    a.govsp-link {
+
+      margin-left: 10px;
+
+      margin-right: 10px
+    }
+
+    a.govsp-link:hover {
+
+      background: #444 !important;
+
+      text-decoration: none !important
+    }
+
+    .govsp-portal {
+
+      font-size: 16px;
+
+      margin-top: 4px
+    }
+
+  }
+
+  @media only screen and (min-width: 768px) {
+
+    .govsp-kebab {
+
+      display: none
+    }
+
+
+
+    .govsp-dropdown.govsp-active {
+
+      display: none !important;
+
+      visibility: hidden !important;
+
+    }
+
+    div#govsp-topbarGlobal div#topbarGlobal {
+
+      max-width: 100% !important;
+
+      display: flex;
+
+      position: relative;
+
+      justify-content: flex-end;
+
+      border: none
+    }
+
+    div#govsp-topbarGlobal div#topbarGlobal #topbarLink {
+
+      position: absolute;
+
+      width: 305px;
+
+      height: 80px;
+
+      top: 0;
+
+      left: 0;
+
+      padding: 16px 0 20px 20px;
+
+      border-radius: 0 50px 50px 0
+    }
+
+    .govsp-portal {
+
+      display: flex;
+
+      flex-direction: column;
+
+      align-items: center;
+
+      padding: 0;
+
+      margin: 0 auto
+    }
+
+  }
+
+  @media only screen and (max-width: 768px) {
+
+    .govsp-navbar .govsp-navbar-expand-lg {
+
+      display: none !important;
+
+    }
+
+    .govsp-social {
+
+      margin-top: 8px;
+
+      margin-right: 2px
+    }
+
+    .govsp-link.digital {
+
+      font-size: 10px
+    }
+
+    .govsp-social img {
+
+      width: 30px;
+
+      max-width: 100%;
+
+    }
+
+    .govsp-link {
+
+      font-size: 10px;
+
+      color: #444;
+
+      border: 1px solid;
+
+      border-radius: 16px;
+
+      padding: 6px 10px;
+
+      margin-top: 10px;
+
+      margin-left: 20px
+    }
+
+    .govsp-portal img {
+
+      max-width: 209px
+    }
+
+    .govsp-link.digital {
+
+      margin-right: 18px !important;
+
+      padding: 0 10px
+    }
+
+    a.govsp-link.digital {
+
+      height: 25px;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center
+    }
+
+    #govsp-topbarGlobal #topbarLink.govsp-black,
+    #govsp-topbarGlobal #topbarLink.govsp-blue,
+    #govsp-topbarGlobal #topbarLink.govsp-gray,
+    #govsp-topbarGlobal #topbarLink.govsp-white {
+
+      width: 76%;
+
+      text-align: left
+    }
+
+    nav.govsp-navbar.govsp-navbar-expand-lg {
+
+      display: none
+    }
+
+    div#govsp-topbarGlobal {
+
+      border-bottom: 0
+    }
+
+    .govsp-kebab {
+
+      cursor: pointer;
+
+      position: absolute;
+
+      display: inline-block;
+
+      box-sizing: border-box;
+
+      padding: 0;
+
+      top: 20px;
+
+      right: 10px;
+
+      width: 40px;
+
+      display: flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      height: 40px;
+
+      background: transparent !important;
+
+      border: none;
+
+      border-radius: 1px;
+
+    }
+
+    .govsp-kebab.govsp-active {
+
+      display: inline-flex;
+
+    }
+
+    .govsp-kebab.govsp-active img {
+
+      transform: rotate(90deg);
+
+    }
+
+  }
+
+  .govsp-kebab figure {
+
+    width: 6px;
+
+    height: 6px;
+
+    border-radius: 5px;
+
+    background: #444;
+
+    margin: 3px 0
+  }
+
+  .govsp-middle {
+
+    transform: scale(1);
+
+    position: relative;
+
+    box-shadow: 0 .1px .1px 0 rgba(0, 0, 0, .16), 0 .1px .3px 0 rgba(0, 0, 0, .12);
+
+    -webkit-filter: blur(.1px);
+
+    filter: blur(.1px)
+  }
+
+  .govsp-middle.govsp-active {
+
+    margin-right: 3px;
+
+    padding-left: 3px;
+
+    padding-right: 3px;
+
+    box-shadow: 0 .1px .1px 0 rgba(0, 0, 0, .16), 0 .1px .3px 0 rgba(0, 0, 0, .12)
+  }
+
+  .govsp-cross {
+
+    position: absolute;
+
+    top: 50%;
+
+    left: 50%;
+
+    transform: translate(-50%, -50%) scale(0);
+
+    margin-top: -1px;
+
+    font-family: Nunito, sans-serif;
+
+    color: #fff;
+
+    transition: all .2s cubic-bezier(.72, 1.2, .71, .72);
+
+    font-size: 22px;
+
+    -webkit-user-select: none;
+    user-select: none
+  }
+
+  .govsp-cross.govsp-active {
+
+    transform: translate(-50%, -50%) scale(1);
+
+    transition: all .15s cubic-bezier(.32, 2.04, .85, .54)
+  }
+
+  .govsp-dropdown {
+
+    position: relative;
+
+    width: 100%;
+
+    padding: 0 0 10px;
+
+    border-bottom: solid 1px #444;
+
+    transform: scale(0);
+
+    display: none;
+
+    visibility: hidden;
+
+  }
+
+  .govsp-dropdown li {
+
+    display: block
+  }
+
+  .govsp-dropdown li a,
+  .govsp-dropdown li p {
+
+    display: inline-block;
+
+    white-space: pre;
+
+    box-sizing: border-box
+  }
+
+  .govsp-dropdown li a:hover {
+
+    background: #ebebeb
+  }
+
+  .govsp-dropdown:hover ul {
+
+    transform: scale(1)
+  }
+
+  .govsp-dropdown.govsp-active {
+
+    padding-top: 0;
+
+    display: inline-flex;
+
+    visibility: visible;
+
+    transform: scale(1);
+
+    transition: all .25s cubic-bezier(.5, 1.8, .9, .8);
+
+    background: #fff;
+
+  }
+
+  @media (min-width: 992px) {
+
+    .govsp-navbar-expand-lg {
+
+      -ms-flex-flow: row nowrap;
+
+      flex-flow: row nowrap;
+
+      -ms-flex-pack: start;
+
+      justify-content: flex-start
+    }
+
+  }
+
+  .govsp-navbar {
+
+    position: relative;
+
+    display: -ms-flexbox;
+
+    display: flex;
+
+    -ms-flex-wrap: wrap;
+
+    flex-wrap: wrap;
+
+    -ms-flex-align: center;
+
+    align-items: center;
+
+    -ms-flex-pack: justify;
+
+    justify-content: space-between;
+
+    padding: 1.3rem 1rem
+  }
+
+  ul.govsp-dropdown.govsp-active.hide-dropdown {
+
+    display: none
+  }
+
+  .govsp-acessibilidade {
+
+    margin-right: 2px;
+
+    margin-top: 2px
+  }
+
+  a.govsph-pasta {
+
+    padding: 0 !important
+  }
+
+  a.govsph-pasta:hover {
+
+    text-decoration: none !important
+  }
+
+  @media (max-width: 798px) {
+
+    .govsp-portal {
+
+      border-radius: 0 50px 50px 0;
+
+      margin: 0 auto;
+
+    }
+
+    .govsp-black {
+
+      border-radius: 0 50px 50px 0 !important;
+
+      height: 80px;
+
+      display: flex;
+
+      align-items: center;
+
+      padding-left: 0
+    }
+
+    p.govsp-social {
+
+      margin: 2px;
+
+    }
+
+  }
+
+  @media (max-width: 980px) {
+
+    .govsp-link {
+
+      margin-right: 0
+    }
+
+  }
+
+  #topbarGlobal.govsp-active {
+
+    height: 80px;
+
+  }
+
+  .govsp-dropdown.govsp-active li:last-child {
+
+    display: none;
+
+    visibility: hidden;
+
+  }
+
+  /* ── Wrapper fixo que envolve govsp-topo + navbar ── */
+  .sigma-cabecalho-fixo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20000;
+  }
+
+  .sigma-cabecalho-espacador {
+    width: 100%;
+    height: 0;
+    flex: 0 0 auto;
+    pointer-events: none;
+  }
+
+  .govsp-topo {
+    display: none !important;
+  }
+
+  .govsp-topo * {
+
+    color: #000;
+
+  }
+
+  .govsp-topo a.govsp-social {
+
+    margin-left: 4px;
+
+    border-radius: 1px;
+
+  }
+
+  .govsp-topo .govsp-acessibilidade {
+
+    margin-right: 2px;
+
+    margin-top: 2px;
+
+    border-radius: 1px;
+
+  }
+
+  .govsp-topo a:focus-visible,
+
+  .govsp-topo button:focus-visible {
+
+    outline-offset: 2px;
+
+    outline: 2px solid;
+
+    outline-color: currentColor;
+
+  }
+
+  .govsp-topo #govsp-topbarGlobal.blac-k #topbarLink a,
+
+  .govsp-topo #govsp-topbarGlobal.blu-e #topbarLink a,
+
+  .govsp-topo #govsp-topbarGlobal.re-d #topbarLink a {
+
+    color: #fff;
+
+    display: block;
+
+    border-radius: 2px;
+
+  }
+
+  /* ── Navbar SIGMA pública (fixada logo abaixo do govsp-topo) ── */
+  .csch2-navbar-band {
+    --csch2-navy: #1c3d59;
+    --csch2-deep: #003b5a;
+    --csch2-green: #3ec26e;
+    --csch2-text: #1f2933;
+    --csch2-muted: #5b6770;
+    --csch2-shadow: 0 12px 28px rgba(28, 61, 89, 0.12);
+    --font-family-csch2: "Montserrat", "Segoe UI", Arial, sans-serif;
+    position: relative;
+    z-index: 1;
+    background: #f2f2f2;
+    border-bottom: 1px solid #e0e0e0;
+    box-shadow: var(--csch2-shadow);
+  }
+
+  .csch2-navbar__inner {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    min-height: 64px;
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .csch2-navbar__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .csch2-navbar__badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--csch2-deep), var(--csch2-navy));
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+    box-shadow: 0 8px 18px rgba(0, 59, 90, 0.22);
+  }
+
+  .csch2-navbar__brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.08;
+  }
+
+  .csch2-navbar__brand-title {
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--csch2-deep);
+  }
+
+  .csch2-navbar__brand-subtitle {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--csch2-muted);
+    max-width: 380px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .csch2-navbar__menu {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .csch2-navbar__nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .csch2-navbar__item {
+    position: relative;
+  }
+
+  .csch2-navbar__link,
+  .csch2-navbar__dropdown-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0.3rem 0.4rem;
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: var(--csch2-navy);
+    text-decoration: none;
+    border-radius: 8px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transition: color 0.18s ease, box-shadow 0.18s ease;
+    font-family: var(--font-family-csch2);
+    white-space: nowrap;
+  }
+
+  .csch2-navbar__link svg:not(.csch2-navbar__caret),
+  .csch2-navbar__dropdown-toggle svg:not(.csch2-navbar__caret) {
+    color: var(--csch2-green);
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+
+  .csch2-navbar__link i,
+  .csch2-navbar__dropdown-toggle i:not(.csch2-navbar__caret) {
+    font-size: 0.85rem;
+    color: var(--csch2-green);
+    flex-shrink: 0;
+  }
+
+  .csch2-navbar__caret {
+    font-size: 0.6rem;
+    color: var(--csch2-green);
+    transition: transform 0.18s ease;
+    flex-shrink: 0;
+  }
+
+  .csch2-navbar__link:hover,
+  .csch2-navbar__dropdown-toggle:hover {
+    background: transparent;
+    color: var(--csch2-navy);
+    box-shadow: 0 0 0 2px var(--csch2-green);
+  }
+
+  .csch2-navbar__link--active {
+    background: transparent;
+    color: var(--csch2-navy);
+    font-weight: 800;
+  }
+
+  .csch2-navbar__item--open .csch2-navbar__caret {
+    transform: rotate(180deg);
+  }
+
+  .csch2-navbar__dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 230px;
+    padding: 8px;
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+    list-style: none;
+    margin: 0;
+    z-index: 100;
+  }
+
+  .csch2-navbar__item--open .csch2-navbar__dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .csch2-navbar__dropdown-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--csch2-text);
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background 0.15s ease;
+    font-family: var(--font-family-csch2);
+    white-space: nowrap;
+  }
+
+  .csch2-navbar__dropdown-link i {
+    font-size: 0.82rem;
+    color: var(--csch2-green);
+    width: 1rem;
+    text-align: center;
+  }
+
+  .csch2-navbar__dropdown-link:hover {
+    background: rgba(28, 61, 89, 0.06);
+    color: var(--csch2-text);
+  }
+
+  .csch2-navbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .csch2-navbar__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.55rem 1.1rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-radius: 8px;
+    border: 0;
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    text-decoration: none;
+    font-family: var(--font-family-csch2);
+    white-space: nowrap;
+    background: #d5d8dc;
+    color: var(--csch2-deep);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .csch2-navbar__btn:hover {
+    background: #c0c4c8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .csch2-navbar__btn i {
+    font-size: 0.82rem;
+    flex-shrink: 0;
+  }
+
+  /* ── Toggle mobile ─────────────────────────────────────────── */
+  .csch2-navbar__toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #f5f5f5;
+    color: var(--csch2-text);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .csch2-navbar__toggle i {
+    font-size: 1.1rem;
+  }
+
+  /* ── Responsividade ───────────────────────────────────────── */
+  @media (max-width: 1100px) {
+    .csch2-navbar__brand-subtitle {
+      display: none;
+    }
+  }
+
+  @media (max-width: 992px) {
+    .csch2-govbar__socials {
+      display: none;
+    }
+
+    .csch2-navbar__toggle {
+      display: inline-flex;
+    }
+
+    .csch2-navbar__menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 200;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: 1rem;
+      background: #ffffff;
+      border-top: 1px solid #e0e0e0;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .csch2-navbar-band {
+      position: relative;
+    }
+
+    .csch2-navbar__menu--open {
+      display: flex;
+    }
+
+    .csch2-navbar__nav {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 2px;
+    }
+
+    .csch2-navbar__link,
+    .csch2-navbar__dropdown-toggle {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    .csch2-navbar__actions {
+      width: 100%;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .csch2-navbar__btn {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .csch2-navbar__dropdown {
+      position: static;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      box-shadow: none;
+      border: 0;
+      border-radius: 0;
+      padding: 4px 0 4px 1rem;
+      display: none;
+    }
+
+    .csch2-navbar__item--open .csch2-navbar__dropdown {
+      display: block;
+    }
+  }
+</style>
+
+<!-- ── Cabeçalho SIGMA (wrapper fixo: govsp-topo + navbar) ── -->
+<div class="sigma-cabecalho-fixo">
+<!-- ── Navbar SIGMA pública ──────────────────────────────── -->
+  <div class="csch2-navbar-band" data-csch2-root>
+    <div class="csch2-navbar__inner">
+
+      <!-- Toggle Mobile -->
+      <button class="csch2-navbar__toggle" type="button" aria-label="Abrir menu" data-csch2-toggle>
+        <svg aria-hidden="true" focusable="false"
+          style="display:inline-block;width:1em;height:1em;vertical-align:-0.125em;overflow:visible;"
+          xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+          <path
+            d="M0 96C0 78.3 14.3 64 32 64l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32L32 448c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z" />
+        </svg>
+      </button>
+
+      <!-- Menu -->
+      <div class="csch2-navbar__menu" data-csch2-menu>
+        <ul class="csch2-navbar__nav">
+
+          <li class="csch2-navbar__item">
+            <a href="http://56.125.163.194/plataforma" class="csch2-navbar__link">
+              <svg aria-hidden="true" focusable="false"
+                style="display:inline-block;width:1em;height:1em;vertical-align:-0.125em;overflow:visible;"
+                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+                <path
+                  d="M575.8 255.5c0 18-15 32.1-32 32.1l-32 0 .7 160.2c0 2.7-.2 5.4-.5 8.1l0 16.2c0 22.1-17.9 40-40 40l-16 0c-1.1 0-2.2 0-3.3-.1c-1.4 .1-2.8 .1-4.2 .1L416 512l-24 0c-22.1 0-40-17.9-40-40l0-24 0-64c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32 14.3-32 32l0 64 0 24c0 22.1-17.9 40-40 40l-24 0-31.9 0c-1.5 0-3-.1-4.5-.2c-1.2 .1-2.4 .2-3.6 .2l-16 0c-22.1 0-40-17.9-40-40l0-112c0-.9 0-1.9 .1-2.8l0-69.7-32 0c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7L564.8 231.5c8 7 12 15 11 24z" />
+              </svg>
+              <span>Home</span>
+            </a>
+          </li>
+
+          <li class="csch2-navbar__item">
+            <a href="https://56.125.163.194/pli-hub/" class="csch2-navbar__link">
+              <svg aria-hidden="true" focusable="false" class="csch2-icon-svg"
+                style="display:inline-block;width:1em;height:1em;vertical-align:-0.125em;overflow:visible;"
+                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path d="M288 32C128.9 32 0 160.9 0 320c0 106 57.3 198.6 142.7 248.6l37.5-60.2C114.3 470.3 70.4 400 70.4 320c0-120.2 97.4-217.6 217.6-217.6S505.6 199.8 505.6 320c0 80-43.9 150.3-109.8 188.4l37.5 60.2C518.7 518.6 576 426 576 320 576 160.9 447.1 32 288 32zM176 320a112 112 0 1 0 224 0 112 112 0 1 0-224 0z"/></svg>
+              <span>PLI Hub</span>
+            </a>
+          </li>
+
+          <li class="csch2-navbar__item">
+            <a href="http://56.125.163.194/cadastro" class="csch2-navbar__link">
+              <svg aria-hidden="true" focusable="false"
+                style="display:inline-block;width:1em;height:1em;vertical-align:-0.125em;overflow:visible;"
+                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512">
+                <path
+                  d="M96 128a128 128 0 1 1 256 0A128 128 0 1 1 96 128zM0 482.3C0 383.8 79.8 304 178.3 304l91.4 0C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7L29.7 512C13.3 512 0 498.7 0 482.3zM504 312l0-64-64 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l64 0 0-64c0-13.3 10.7-24 24-24s24 10.7 24 24l0 64 64 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-64 0 0 64c0 13.3-10.7 24-24 24s-24-10.7-24-24z" />
+              </svg>
+              <span>Cadastro</span>
+            </a>
+          </li>
+
+          <li class="csch2-navbar__item">
+            <a href="http://56.125.163.194/ferramentas" class="csch2-navbar__link">
+              <svg aria-hidden="true" focusable="false"
+                style="display:inline-block;width:1em;height:1em;vertical-align:-0.125em;overflow:visible;"
+                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <path
+                  d="M32 32c17.7 0 32 14.3 32 32l0 336c0 8.8 7.2 16 16 16l400 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L80 480c-44.2 0-80-35.8-80-80L0 64C0 46.3 14.3 32 32 32zm96 96c0-17.7 14.3-32 32-32l192 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-192 0c-17.7 0-32-14.3-32-32zm32 64l128 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-128 0c-17.7 0-32-14.3-32-32s14.3-32 32-32zm0 96l256 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-256 0c-17.7 0-32-14.3-32-32s14.3-32 32-32z" />
+              </svg>
+              <span>Dashboards e Análises</span>
+            </a>
+          </li>
+
+          <li class="csch2-navbar__item">
+            <a href="glossario" class="csch2-navbar__link">
+              <svg aria-hidden="true" focusable="false"
+                style="display:inline-block;width:1em;height:1em;vertical-align:-0.125em;overflow:visible;"
+                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+                <path d="M0 64C0 28.7 28.7 0 64 0L288 0c35.3 0 64 28.7 64 64l0 352c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 64zm64 32l0 64 224 0 0-64L64 96zm0 128l0 64 224 0 0-64L64 224zm0 128l0 64 144 0 0-64L64 352zM384 64c0-17.7 14.3-32 32-32s32 14.3 32 32l0 384c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-384z" />
+              </svg>
+              <span>Glossário técnico-conceitual</span>
+            </a>
+          </li>
+
+          <li class="csch2-navbar__item">
+            <a href="http://56.125.163.194/contato" class="csch2-navbar__link">
+              <svg aria-hidden="true" focusable="false"
+                style="display:inline-block;width:1em;height:1em;vertical-align:-0.125em;overflow:visible;"
+                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <path
+                  d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48L48 64zM0 176L0 384c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-208L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z" />
+              </svg>
+              <span>Contato</span>
+            </a>
+          </li>
+
+          <li class="csch2-navbar__item">
+            <a href="http://56.125.163.194/ajuda" class="csch2-navbar__link">
+              <svg aria-hidden="true" focusable="false"
+                style="display:inline-block;width:1em;height:1em;vertical-align:-0.125em;overflow:visible;"
+                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <path
+                  d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM169.8 165.3c7.9-22.3 29.1-37.3 52.8-37.3l58.3 0c34.9 0 63.1 28.3 63.1 63.1c0 22.6-12.1 43.5-31.7 54.8L280 264.4c-.2 13-10.9 23.6-24 23.6c-13.3 0-24-10.7-24-24l0-13.5c0-8.6 4.6-16.5 12.1-20.8l44.3-25.4c4.7-2.7 7.6-7.7 7.6-13.1c0-8.4-6.8-15.1-15.1-15.1l-58.3 0c-3.4 0-6.4 2.1-7.5 5.3l-.4 1.2c-4.4 12.5-18.2 19-30.6 14.6s-19-18.2-14.6-30.6l.4-1.2zM224 352a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z" />
+              </svg>
+              <span>Ajuda</span>
+            </a>
+          </li>
+
+        </ul>
+
+
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /.sigma-cabecalho-fixo -->
+<script>
+  document.querySelector('.govsp-topo')?.remove();
+</script>
+<div class="sigma-cabecalho-espacador" aria-hidden="true"></div>
+
+<script>
+  (function () {
+    'use strict';
+    if (window.__CSCH2_CABECALHO_STORAGE_CATALOGO__) return;
+    window.__CSCH2_CABECALHO_STORAGE_CATALOGO__ = true;
+
+    function initHeader(root) {
+      if (!root || root.dataset.csch2Bound === 'true') return;
+      root.dataset.csch2Bound = 'true';
+
+      var toggle = root.querySelector('[data-csch2-toggle]');
+      var menu = root.querySelector('[data-csch2-menu]');
+
+      if (toggle && menu) {
+        toggle.addEventListener('click', function () {
+          menu.classList.toggle('csch2-navbar__menu--open');
+        });
+      }
+
+      root.querySelectorAll('[data-csch2-dropdown-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var item = btn.closest('[data-csch2-dropdown]');
+          var isOpen = item.classList.contains('csch2-navbar__item--open');
+          root.querySelectorAll('[data-csch2-dropdown].csch2-navbar__item--open').forEach(function (el) {
+            el.classList.remove('csch2-navbar__item--open');
+            var t = el.querySelector('[data-csch2-dropdown-toggle]');
+            if (t) t.setAttribute('aria-expanded', 'false');
+          });
+          if (!isOpen) {
+            item.classList.add('csch2-navbar__item--open');
+            btn.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('[data-csch2-root]').forEach(initHeader);
+    });
+
+    document.addEventListener('click', function (e) {
+      document.querySelectorAll('[data-csch2-root]').forEach(function (root) {
+        if (!root.contains(e.target)) {
+          var menu = root.querySelector('[data-csch2-menu]');
+          if (menu) menu.classList.remove('csch2-navbar__menu--open');
+          root.querySelectorAll('[data-csch2-dropdown].csch2-navbar__item--open').forEach(function (el) {
+            el.classList.remove('csch2-navbar__item--open');
+            var t = el.querySelector('[data-csch2-dropdown-toggle]');
+            if (t) t.setAttribute('aria-expanded', 'false');
+          });
+        }
+      });
+    });
+  }());
+
+  /* ── govsp kebab (inline de script-top-v2.js) ── */
+  (function () {
+    var topoGlobal = document.querySelector('#topbarGlobal');
+    var kebabGov = document.querySelector('.govsp-kebab');
+    var dropdownGov = document.querySelector('.govsp-dropdown');
+    if (kebabGov) {
+      kebabGov.addEventListener('click', function () {
+        dropdownGov.classList.toggle('govsp-active');
+        kebabGov.classList.toggle('govsp-active');
+        if (topoGlobal) topoGlobal.classList.toggle('govsp-active');
+        if (dropdownGov.getAttribute('aria-hidden') === 'true') {
+          dropdownGov.setAttribute('aria-hidden', 'false');
+          kebabGov.setAttribute('aria-expanded', 'true');
+        } else {
+          dropdownGov.setAttribute('aria-hidden', 'true');
+          kebabGov.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+  }());
+
+  /* ── bridge: mede o cabeçalho fixo e reserva espaço real no fluxo ── */
+  (function () {
+    function measureCabecalho() {
+      var wrap = document.querySelector('.sigma-cabecalho-fixo');
+      var spacer = document.querySelector('.sigma-cabecalho-espacador');
+      if (!wrap || !spacer) return;
+      var h = wrap.offsetHeight;
+      if (!h || h < 24) return;
+      spacer.style.height = h + 'px';
+      document.documentElement.style.setProperty('--sigma-cabecalho-offset', h + 'px');
+    }
+    function q() { window.requestAnimationFrame(measureCabecalho); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', q); else q();
+    window.addEventListener('load', q);
+    window.addEventListener('resize', q);
+    setTimeout(q, 150); setTimeout(q, 400); setTimeout(q, 900);
+    if ('ResizeObserver' in window) {
+      var ro = new ResizeObserver(q);
+      var wrap = document.querySelector('.sigma-cabecalho-fixo');
+      if (wrap) ro.observe(wrap);
+    }
+  }());
+</script>
+
+    <main class="sigma-main painel-main">
+
+        <section class="page-hero">
+            <div class="page-hero__grupo">
+                <span class="page-hero__icon" aria-hidden="true">
+                    <img src="identidade-visual/svg/acidentes-der-icone-app-invertido.svg" alt="">
+                </span>
+                <div class="page-hero__texto">
+                    <h1>Painel Integrado de Sinistros e Vítimas</h1>
+                    <p>Rodovias estaduais de São Paulo — mapa, indicadores, gráficos e registros ligados por filtros cruzados</p>
+                    <div class="page-hero__badge" id="pn-badge">DER/SP · SIGOR</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Indicadores (mesmos cartões do BI de referência + indicadores derivados) -->
+        <div class="pn-kpis" role="group" aria-label="Indicadores de sinistros e vítimas">
+            <div class="pn-kpi" style="border-top-color:var(--pn-sev-0)"><div class="pn-kpi__valor" id="k-sem">—</div><div class="pn-kpi__rotulo">Sinistros sem vítimas</div></div>
+            <div class="pn-kpi" style="border-top-color:var(--pn-sev-1)"><div class="pn-kpi__valor" id="k-com">—</div><div class="pn-kpi__rotulo">Sinistros com vítimas</div></div>
+            <div class="pn-kpi" style="border-top-color:var(--pn-sev-2)"><div class="pn-kpi__valor" id="k-fat">—</div><div class="pn-kpi__rotulo">Sinistros c/ vítimas fatais</div></div>
+            <div class="pn-kpi pn-kpi--total"><div class="pn-kpi__valor" id="k-tot">—</div><div class="pn-kpi__rotulo">Total de sinistros</div></div>
+            <div class="pn-kpis__sep" aria-hidden="true"></div>
+            <div class="pn-kpi" style="border-top-color:var(--pn-sev-0)"><div class="pn-kpi__valor" id="k-leve">—</div><div class="pn-kpi__rotulo">Vítimas leves</div></div>
+            <div class="pn-kpi" style="border-top-color:var(--pn-sev-1)"><div class="pn-kpi__valor" id="k-grave">—</div><div class="pn-kpi__rotulo">Vítimas graves</div></div>
+            <div class="pn-kpi" style="border-top-color:var(--pn-sev-2)"><div class="pn-kpi__valor" id="k-fatal">—</div><div class="pn-kpi__rotulo">Vítimas fatais</div></div>
+            <div class="pn-kpi pn-kpi--total"><div class="pn-kpi__valor" id="k-vit">—</div><div class="pn-kpi__rotulo">Total de vítimas</div></div>
+        </div>
+        <div class="pn-indicadores">
+            <div class="pn-ind"><span class="pn-ind__valor" id="i-letal">—</span><span class="pn-ind__rotulo">Vítimas fatais por 1.000 sinistros</span></div>
+            <div class="pn-ind"><span class="pn-ind__valor" id="i-pcom">—</span><span class="pn-ind__rotulo">Sinistros com vítimas (inclui fatais)</span></div>
+            <div class="pn-ind"><span class="pn-ind__valor" id="i-media">—</span><span class="pn-ind__rotulo">Vítimas por sinistro com vítima</span></div>
+            <div class="pn-ind"><span class="pn-ind__valor" id="i-grav">—</span><span class="pn-ind__rotulo">Vítimas graves ou fatais no total</span></div>
+            <div class="pn-ind"><span class="pn-ind__valor" id="i-ufs">—</span><span class="pn-ind__rotulo">Vítimas fatais no total de vítimas</span></div>
+        </div>
+
+        <!-- Filtros -->
+        <section class="pn-card" aria-labelledby="rot-filtros">
+            <div class="pn-card__rotulo" id="rot-filtros">
+                <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M3.9 54.9C10.5 40.9 24.5 32 40 32l432 0c15.5 0 29.5 8.9 36.1 22.9s4.6 30.5-5.2 42.5L320 320.9 320 448c0 12.1-6.8 23.2-17.7 28.6s-23.8 4.3-33.5-3l-64-48c-8.1-6-12.8-15.5-12.8-25.6l0-79.1L9 97.3C-.7 85.4-2.8 68.8 3.9 54.9z"/></svg>
+                Filtros
+                <span class="pn-card__extra" id="pn-atualizacao">Carregando dados…</span>
+            </div>
+            <div class="pn-card__corpo">
+                <div class="pn-subs">
+                    <fieldset class="pn-sub pn-sub--quando">
+                        <legend class="pn-sub__titulo"><svg viewBox="0 0 448 512" aria-hidden="true"><path d="M128 0c17.7 0 32 14.3 32 32l0 32 128 0 0-32c0-17.7 14.3-32 32-32s32 14.3 32 32l0 32 48 0c26.5 0 48 21.5 48 48l0 48L0 160l0-48C0 85.5 21.5 64 48 64l48 0 0-32c0-17.7 14.3-32 32-32zM0 192l448 0 0 272c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 192z"/></svg>Quando</legend>
+                        <div class="pn-sub__grade">
+                            <div class="pn-campo pn-campo--duplo pn-campo--largo"><label for="f-de">Período (de / até)</label><div><input type="date" id="f-de" aria-label="Data inicial"><input type="date" id="f-ate" aria-label="Data final"></div></div>
+                            <div class="pn-campo"><label for="f-ano">Ano</label><select id="f-ano"></select></div>
+                            <div class="pn-campo"><label for="f-mes">Mês</label><select id="f-mes"></select></div>
+                            <div class="pn-campo pn-campo--largo"><label for="f-dow">Dia da semana</label><select id="f-dow"></select></div>
+                        </div>
+                    </fieldset>
+                    <fieldset class="pn-sub pn-sub--onde">
+                        <legend class="pn-sub__titulo"><svg viewBox="0 0 384 512" aria-hidden="true"><path d="M215.7 499.2C267 435 384 279.4 384 192C384 86 298 0 192 0S0 86 0 192c0 87.4 117 243 168.3 307.2c12.3 15.3 35.1 15.3 47.4 0zM192 128a64 64 0 1 1 0 128 64 64 0 1 1 0-128z"/></svg>Onde</legend>
+                        <div class="pn-sub__grade">
+                            <div class="pn-campo"><label for="f-rod">Rodovia</label><select id="f-rod"></select></div>
+                            <div class="pn-campo pn-campo--duplo"><label for="f-kmde">Km (de / até)</label><div><input type="number" id="f-kmde" min="0" step="1" placeholder="0" aria-label="Km inicial"><input type="number" id="f-kmate" min="0" step="1" placeholder="máx." aria-label="Km final"></div></div>
+                            <div class="pn-campo"><label for="f-sent">Sentido</label><select id="f-sent"></select></div>
+                            <div class="pn-campo"><label for="f-mun">Município</label><select id="f-mun"></select></div>
+                            <div class="pn-campo"><label for="f-reg">Regional (CGR)</label><select id="f-reg"></select></div>
+                            <div class="pn-campo"><label for="f-uba">Unidade Básica (UBA)</label><select id="f-uba"></select></div>
+                        </div>
+                    </fieldset>
+                    <fieldset class="pn-sub pn-sub--ocorr">
+                        <legend class="pn-sub__titulo"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/></svg>Ocorrência</legend>
+                        <div class="pn-sub__grade">
+                            <div class="pn-campo"><label for="f-cls">Classificação</label><select id="f-cls"></select></div>
+                            <div class="pn-campo"><label for="f-tipo">Tipo de sinistro</label><select id="f-tipo"></select></div>
+                            <div class="pn-campo"><label for="f-veic">Veículo envolvido</label><select id="f-veic"></select></div>
+                        </div>
+                    </fieldset>
+                    <fieldset class="pn-sub pn-sub--via">
+                        <legend class="pn-sub__titulo"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M256 0c-17.7 0-32 14.3-32 32l0 32-96 0c-17.7 0-32 14.3-32 32l0 64c0 17.7 14.3 32 32 32l96 0 0 64-128 0c-8.5 0-16.6 3.4-22.6 9.4L9.4 329.4c-12.5 12.5-12.5 32.8 0 45.3l64 64c6 6 14.1 9.4 22.6 9.4l128 0 0 32c0 17.7 14.3 32 32 32s32-14.3 32-32l0-32 128 0c17.7 0 32-14.3 32-32l0-64c0-17.7-14.3-32-32-32l-128 0 0-64 128 0c8.5 0 16.6-3.4 22.6-9.4l64-64c12.5-12.5 12.5-32.8 0-45.3l-64-64C463.6 67.4 455.5 64 447 64L288 64l0-32c0-17.7-14.3-32-32-32z"/></svg>Via (malha DER)</legend>
+                        <div class="pn-sub__grade">
+                            <div class="pn-campo"><label for="f-adm">Administração da via</label><select id="f-adm"></select></div>
+                            <div class="pn-campo"><label for="f-pista">Tipo de pista</label><select id="f-pista"></select></div>
+                        </div>
+                    </fieldset>
+                </div>
+                <div class="pn-linha">
+                    <div class="pn-ativos" id="pn-ativos" aria-live="polite"></div>
+                    <div class="pn-acoes">
+                        <span class="pn-status" id="pn-status"></span>
+                        <button type="button" class="pn-botao" id="f-limpar">
+                            <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M463.5 224l8.5 0c13.3 0 24-10.7 24-24l0-128c0-9.7-5.8-18.5-14.8-22.2s-19.3-1.7-26.2 5.2L413.4 96.6c-87.6-86.5-228.7-86.2-315.8 1c-87.5 87.5-87.5 229.3 0 316.8s229.3 87.5 316.8 0c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0c-62.5 62.5-163.8 62.5-226.3 0s-62.5-163.8 0-226.3c62.2-62.2 162.7-62.5 225.3-1L327 183c-6.9 6.9-8.9 17.2-5.2 26.2s12.5 14.8 22.2 14.8l119.5 0z"/></svg>
+                            Limpar filtros
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mapa + trechos críticos -->
+        <section class="pn-card" aria-labelledby="rot-mapa">
+            <div class="pn-card__rotulo" id="rot-mapa">
+                <svg viewBox="0 0 576 512" aria-hidden="true"><path d="M384 476.1L192 421.2l0-385.3L384 90.8l0 385.3zm32-1.2l0-386.5L543.1 37.5c15.8-6.3 32.9 5.3 32.9 22.3l0 334.8c0 9.8-6 18.6-15.1 22.3L416 474.8zM15.1 95.1L160 37.2l0 386.5L32.9 474.5C17.1 480.8 0 469.2 0 452.2L0 117.4c0-9.8 6-18.6 15.1-22.3z"/></svg>
+                Mapa dos sinistros
+                <span class="pn-card__extra">Sinistros: BI DER (SIGOR) · Malha: Sistema Rodoviário Estadual do DER</span>
+            </div>
+            <div class="pn-card__corpo">
+                <div class="pn-mapa-grade">
+                    <div>
+                        <div class="pn-mapa-barra">
+                            <div class="pn-mapa-linha">
+                                <div class="pn-mapa-grupo"><span class="pn-mapa-rotulo">Visualização</span>
+                                    <div class="pn-seg" id="m-modo" role="group" aria-label="Modo do mapa">
+                                        <button type="button" data-modo="trechos" aria-pressed="true">Trechos</button>
+                                        <button type="button" data-modo="pontos" aria-pressed="false">Pontos</button>
+                                        <button type="button" data-modo="calor" aria-pressed="false">Calor</button>
+                                        <button type="button" data-modo="municipios" aria-pressed="false">Municípios</button>
+                                    </div>
+                                </div>
+                                <div class="pn-mapa-grupo"><span class="pn-mapa-rotulo">Classes no mapa</span>
+                                    <div class="pn-chips" id="m-classes" role="group" aria-label="Classes de sinistro exibidas no mapa">
+                                        <button type="button" class="pn-chip" data-cls="0" aria-pressed="true"><i style="background:var(--pn-sev-0)"></i>Sem vítima</button>
+                                        <button type="button" class="pn-chip" data-cls="1" aria-pressed="true"><i style="background:var(--pn-sev-1)"></i>Com vítima</button>
+                                        <button type="button" class="pn-chip" data-cls="2" aria-pressed="true"><i style="background:var(--pn-sev-2)"></i>Com vítima fatal</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="pn-mapa-linha">
+                                <label class="pn-mapa-opcao"><input type="checkbox" id="m-ref" checked> Malha rodoviária ao fundo</label>
+                                <div class="pn-mapa-acoes">
+                                    <button type="button" class="pn-botao" id="m-area" aria-pressed="false" title="Ao ativar, mapa, indicadores, gráficos e tabela passam a considerar apenas a extensão visível do mapa">
+                                        <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M32 32C14.3 32 0 46.3 0 64l0 96c0 17.7 14.3 32 32 32s32-14.3 32-32l0-64 64 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L32 32zM64 352c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 96c0 17.7 14.3 32 32 32l96 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-64 0 0-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32l64 0 0 64c0 17.7 14.3 32 32 32s32-14.3 32-32l0-96c0-17.7-14.3-32-32-32l-96 0zM448 352c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 64-64 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l96 0c17.7 0 32-14.3 32-32l0-96z"/></svg>
+                                        Filtrar pela área visível
+                                    </button>
+                                    <button type="button" class="pn-botao" id="m-ajustar" title="Enquadrar o mapa nos sinistros filtrados">
+                                        <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M256 0c17.7 0 32 14.3 32 32l0 34.7C368.4 80.1 431.9 143.6 445.3 224l34.7 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-34.7 0C431.9 368.4 368.4 431.9 288 445.3l0 34.7c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-34.7C143.6 431.9 80.1 368.4 66.7 288L32 288c-17.7 0-32-14.3-32-32s14.3-32 32-32l34.7 0C80.1 143.6 143.6 80.1 224 66.7L224 32c0-17.7 14.3-32 32-32zM128 256a128 128 0 1 0 256 0 128 128 0 1 0 -256 0zm128-80a80 80 0 1 1 0 160 80 80 0 1 1 0-160z"/></svg>
+                                        Enquadrar filtro
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pn-mapa-wrap">
+                            <div id="pn-mapa" role="region" aria-label="Mapa interativo dos sinistros"></div>
+                            <div class="pn-legenda" id="pn-legenda"></div>
+                            <div class="pn-mapa-carregando" id="pn-carregando">Carregando 55 mil sinistros…</div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="tp-titulo" style="margin-bottom:2px">Subtrechos críticos da malha DER</h3>
+                        <p class="pn-dica">Os mesmos subtrechos do mapa, ordenados pela gravidade: sinistros com vítima fatal, depois com vítima, depois sem vítima. Cores iguais às da classificação. Clique numa barra para selecionar o subtrecho e aproximar o mapa.</p>
+                        <div id="g-trechos" class="pn-grafico pn-grafico--mapa-lado"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <h2 class="pn-secao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/></svg>Evolução temporal</h2>
+        <div class="pn-grade">
+            <section class="pn-card"><div class="pn-card__rotulo">Total de sinistros por mês e classificação</div><div class="pn-card__corpo"><p class="pn-dica">Clique num mês para filtrar. O último mês da série ainda está em curso (dados parciais).</p><div id="g-serie" class="pn-grafico"></div></div></section>
+            <section class="pn-card"><div class="pn-card__rotulo">Vítimas fatais e graves por mês</div><div class="pn-card__corpo"><p class="pn-dica">Clique num ponto para filtrar o mês.</p><div id="g-fatais-mes" class="pn-grafico"></div></div></section>
+            <section class="pn-card"><div class="pn-card__rotulo">Histórico anual de vítimas por gravidade</div><div class="pn-card__corpo"><p class="pn-dica">Clique num ano para filtrar.</p><div id="g-anual" class="pn-grafico"></div></div></section>
+            <section class="pn-card"><div class="pn-card__rotulo">Sazonalidade: sinistros por mês, comparando os anos</div><div class="pn-card__corpo"><p class="pn-dica">Clique num mês para filtrar o mesmo mês em todos os anos. O mês corrente é parcial.</p><div id="g-sazonal" class="pn-grafico"></div></div></section>
+        </div>
+
+        <h2 class="pn-secao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>Onde acontecem</h2>
+        <div class="pn-grade">
+            <section class="pn-card"><div class="pn-card__rotulo">Total de sinistros por regional (CGR)</div><div class="pn-card__corpo"><p class="pn-dica">Clique numa regional para filtrar.</p><div id="g-reg" class="pn-grafico"></div></div></section>
+            <section class="pn-card"><div class="pn-card__rotulo">Ranking das rodovias por total de vítimas</div><div class="pn-card__corpo"><p class="pn-dica">15 rodovias com mais vítimas no filtro atual. Clique para filtrar.</p><div id="g-rod" class="pn-grafico pn-grafico--alto"></div></div></section>
+            <section class="pn-card"><div class="pn-card__rotulo">Municípios com mais sinistros</div><div class="pn-card__corpo"><p class="pn-dica">Município obtido pelo cruzamento da coordenada com a malha municipal do IBGE.</p><div id="g-mun" class="pn-grafico pn-grafico--alto"></div></div></section>
+            <section class="pn-card"><div class="pn-card__rotulo">Sinistros por administração da via</div><div class="pn-card__corpo"><p class="pn-dica">Pela malha do DER: DER, concessionária ou prefeitura. A taxa por km usa a extensão dos eixos de cada categoria. O SIGOR registra sobretudo a malha administrada pelo próprio DER. Nas concessionárias a operação é da concessionária, por isso há poucos registros. Clique para filtrar.</p><div id="g-adm" class="pn-grafico"></div></div></section>
+            <section class="pn-card"><div class="pn-card__rotulo">Sinistros por tipo de pista</div><div class="pn-card__corpo"><p class="pn-dica">Pista duplicada, simples pavimentada, implantada ou em obras, conforme a malha do DER. Clique para filtrar.</p><div id="g-pista" class="pn-grafico"></div></div></section>
+            <section class="pn-card"><div class="pn-card__rotulo">Sinistros por sentido da via</div><div class="pn-card__corpo"><p class="pn-dica">Clique num sentido para filtrar.</p><div id="g-sent" class="pn-grafico pn-grafico--alto"></div></div></section>
+        </div>
+
+        <h2 class="pn-secao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>Como e quando acontecem</h2>
+        <div class="pn-grade">
+            <section class="pn-card"><div class="pn-card__rotulo">Tipos de sinistro por classificação</div><div class="pn-card__corpo"><p class="pn-dica">Clique num tipo para filtrar.</p><div id="g-tipo" class="pn-grafico pn-grafico--alto"></div></div></section>
+            <section class="pn-card"><div class="pn-card__rotulo">Dia da semana × hora do acionamento</div><div class="pn-card__corpo"><p class="pn-dica">Número de sinistros em cada combinação. Clique numa célula para filtrar o dia e a hora.</p><div id="g-calor" class="pn-grafico pn-grafico--alto"></div></div></section>
+            <section class="pn-card" style="grid-column:1/-1"><div class="pn-card__rotulo">Veículos envolvidos por classificação do sinistro</div><div class="pn-card__corpo"><p class="pn-dica">Quantidade de veículos de cada tipo (um sinistro pode envolver vários). Clique para filtrar os sinistros com aquele veículo.</p><div id="g-veic" class="pn-grafico"></div></div></section>
+        </div>
+
+        <h2 class="pn-secao-titulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Perfil das vítimas</h2>
+        <p class="pn-aviso">O cadastro individual de vítimas do SIGOR existe a partir de <strong id="vv-desde">2025</strong>. Os gráficos desta seção mostram só as vítimas cadastradas nesse período, sempre respeitando os demais filtros. Os totais dos indicadores vêm dos campos de vítimas de cada sinistro e cobrem toda a série.</p>
+        <div class="pn-grade pn-grade--3" style="margin-top:12px">
+            <section class="pn-card"><div class="pn-card__rotulo">Vítimas por tipo de veículo e gravidade <label class="pn-card__extra"><input type="checkbox" id="vv-pct"> em %</label></div><div class="pn-card__corpo"><p class="pn-dica">Clique para filtrar os sinistros com vítimas daquele veículo.</p><div id="g-vveic" class="pn-grafico pn-grafico--alto"></div></div></section>
+            <section class="pn-card"><div class="pn-card__rotulo">Vítimas por condição e gravidade</div><div class="pn-card__corpo"><p class="pn-dica">Motorista, passageiro, motociclista, garupa, ciclista e pedestre.</p><div id="g-tvit" class="pn-grafico pn-grafico--alto"></div></div></section>
+            <section class="pn-card"><div class="pn-card__rotulo">Uso de cinto e capacete pelas vítimas</div><div class="pn-card__corpo"><p class="pn-dica">Percentual entre as vítimas a quem o equipamento se aplica.</p><div id="g-seg" class="pn-grafico pn-grafico--alto"></div></div></section>
+        </div>
+
+        <!-- Tabela no layout padrão -->
+        <section class="pn-card" style="margin-top:28px" aria-labelledby="rot-tabela">
+            <div class="pn-card__rotulo" id="rot-tabela">
+                <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M64 256l0-96 160 0 0 96L64 256zm0 64l160 0 0 96L64 416l0-96zm224 96l0-96 160 0 0 96-160 0zM448 256l-160 0 0-96 160 0 0 96zM64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-320c0-35.3-28.7-64-64-64L64 32z"/></svg>
+                Registros
+            </div>
+            <div class="pn-card__corpo">
+                <h3 class="tp-titulo">Tabela dos sinistros filtrados</h3>
+                <div class="tp-moldura">
+                    <div class="tp-filtro">
+                        <label for="t-fcol">Filtro:</label>
+                        <select id="t-fcol" aria-label="Coluna do filtro"></select>
+                        <select id="t-fval" aria-label="Valor do filtro"></select>
+                        <button type="button" class="tp-redondo" id="t-inverter" aria-pressed="false" title="Inverter seleção do filtro" aria-label="Inverter seleção do filtro"><svg viewBox="0 0 512 512"><path d="M32 96l320 0 0-64c0-12.9 7.8-24.6 19.8-29.6s25.7-2.2 34.9 6.9l96 96c6 6 9.4 14.1 9.4 22.6s-3.4 16.6-9.4 22.6l-96 96c-9.2 9.2-22.9 11.9-34.9 6.9s-19.8-16.6-19.8-29.6l0-64L32 160c-17.7 0-32-14.3-32-32s14.3-32 32-32zM480 352c17.7 0 32 14.3 32 32s-14.3 32-32 32l-320 0 0 64c0 12.9-7.8 24.6-19.8 29.6s-25.7 2.2-34.9-6.9l-96-96c-6-6-9.4-14.1-9.4-22.6s3.4-16.6 9.4-22.6l96-96c9.2-9.2 22.9-11.9 34.9-6.9s19.8 16.6 19.8 29.6l0 64 320 0z"/></svg></button>
+                        <button type="button" class="tp-redondo" id="t-limpar-filtro" title="Limpar filtros da tabela" aria-label="Limpar filtros da tabela"><svg viewBox="0 0 384 512"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></svg></button>
+                        <div class="tp-grupos" id="t-grupos"></div>
+                    </div>
+                    <div class="tp-rolagem"><table class="tp-tabela" id="t-tabela"></table></div>
+                </div>
+                <div class="tp-controles">
+                    <button type="button" class="tp-ctrl tp-ctrl--ver" id="t-ver" title="Visualizar no mapa os sinistros selecionados" aria-label="Visualizar no mapa os sinistros selecionados"><svg viewBox="0 0 576 512"><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1 -288 0zm144-64a64 64 0 1 0 0 128 64 64 0 1 0 0-128z"/></svg></button>
+                    <button type="button" class="tp-ctrl tp-ctrl--exportar" id="t-exportar" title="Exportar os sinistros selecionados (CSV)" aria-label="Exportar os sinistros selecionados (CSV)"><svg viewBox="0 0 512 512"><path d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 242.7-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7 288 32zM64 352c-35.3 0-64 28.7-64 64l0 32c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-32c0-35.3-28.7-64-64-64l-101.5 0-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352 64 352z"/></svg></button>
+                    <button type="button" class="tp-ctrl tp-ctrl--limpar" id="t-limpar-sel" title="Limpar seleção dos sinistros" aria-label="Limpar seleção dos sinistros"><svg viewBox="0 0 576 512"><path d="M290.7 57.4L57.4 290.7c-25 25-25 65.5 0 90.5l80 80c12 12 28.3 18.7 45.3 18.7L288 480l9.4 0L512 480c17.7 0 32-14.3 32-32s-14.3-32-32-32l-124.1 0L518.6 285.3c25-25 25-65.5 0-90.5L381.3 57.4c-25-25-65.5-25-90.5 0zM297.4 416l-9.4 0-105.4 0-80-80L227.3 211.3 364.7 348.7 297.4 416z"/></svg></button>
+                    <button type="button" class="tp-ctrl tp-ctrl--mapa" id="t-filtrar-sel" title="Filtrar o painel pelos sinistros selecionados" aria-label="Filtrar o painel pelos sinistros selecionados"><svg viewBox="0 0 512 512"><path d="M3.9 54.9C10.5 40.9 24.5 32 40 32l432 0c15.5 0 29.5 8.9 36.1 22.9s4.6 30.5-5.2 42.5L320 320.9 320 448c0 12.1-6.8 23.2-17.7 28.6s-23.8 4.3-33.5-3l-64-48c-8.1-6-12.8-15.5-12.8-25.6l0-79.1L9 97.3C-.7 85.4-2.8 68.8 3.9 54.9z"/></svg></button>
+                    <button type="button" class="tp-ctrl tp-ctrl--todos" id="t-exportar-todos" title="Exportar todos os sinistros filtrados (CSV)" aria-label="Exportar todos os sinistros filtrados (CSV)"><svg viewBox="0 0 384 512"><path d="M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-288-128 0c-17.7 0-32-14.3-32-32L224 0 64 0zM256 0l0 128 128 0L256 0zM216 232l0 102.1 31-31c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-72 72c-9.4 9.4-24.6 9.4-33.9 0l-72-72c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l31 31L168 232c0-13.3 10.7-24 24-24s24 10.7 24 24z"/></svg></button>
+                </div>
+                <div class="tp-rodape">
+                    <nav class="tp-paginador" aria-label="Paginação da tabela de sinistros">
+                        <button type="button" id="t-prim" aria-label="Primeira página">&laquo;</button>
+                        <button type="button" id="t-ant" aria-label="Página anterior">&lsaquo;</button>
+                        <span id="t-pag-txt">Página 1 de 1</span>
+                        <button type="button" id="t-prox" aria-label="Próxima página">&rsaquo;</button>
+                        <button type="button" id="t-ult" aria-label="Última página">&raquo;</button>
+                    </nav>
+                    <p class="tp-contador" id="t-contador">0 selecionados / 0 na página / 0 no total</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Notas metodológicas -->
+        <section class="pn-card" aria-labelledby="rot-notas">
+            <div class="pn-card__rotulo" id="rot-notas">
+                <svg viewBox="0 0 512 512" aria-hidden="true"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336l24 0 0-64-24 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l48 0c13.3 0 24 10.7 24 24l0 88 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/></svg>
+                Fonte e metodologia
+            </div>
+            <div class="pn-card__corpo pn-notas">
+                <ul>
+                    <li><strong>Fonte:</strong> <a href="https://app.powerbi.com/view?r=eyJrIjoiYmIxZjkyM2EtNjczZC00NGI0LTk2OWItNTlmNTMxOTQwOTM3IiwidCI6ImE0OTJiODBhLTQ0MDktNDY4Yy1hZjgwLWVlMzlkMGNhZjkwMCJ9" target="_blank" rel="noopener">Painel de Sinistros e Vítimas do DER/SP</a> (Power BI público, base SIGOR). Os registros por evento foram extraídos do modelo publicado, e os totais conferem com os cartões do painel original.</li>
+                    <li><strong>Indicadores:</strong> as definições são as do BI. A classificação (sem vítima, com vítima, com vítima fatal) e as vítimas leves, graves e fatais vêm dos campos de cada sinistro.</li>
+                    <li><strong>Coordenadas:</strong> <span id="n-geo">—</span> sinistros têm a coordenada SIRGEO publicada no BI. Outros <span id="n-km">—</span> receberam a posição do marco quilométrico SIRGEO mais próximo na mesma rodovia (até 2 km de diferença). <span id="n-semgeo">—</span> ficaram sem posição e não aparecem no mapa, mas entram nos indicadores e gráficos.</li>
+                    <li><strong>Malha rodoviária:</strong> Sistema Rodoviário Estadual do DER/SP: <span id="n-malha">—</span>. A cor de cada trecho é recalculada a cada filtro. As classes usam quantis dos valores filtrados.</li>
+                    <li><strong>Município:</strong> obtido pelo cruzamento da coordenada com a malha municipal do IBGE. Essa informação não existe no BI original.</li>
+                    <li><strong>Vítimas individualizadas:</strong> <span id="n-vitcad">—</span> vítimas cadastradas desde <span id="n-vitdesde">—</span>, com tipo de veículo, condição (motorista, passageiro etc.) e uso de cinto ou capacete. Dados pessoais (nome, data de nascimento, contatos e placas) não foram extraídos.</li>
+                    <li><strong>Hora:</strong> é a hora de abertura do atendimento no SIGOR.</li>
+                    <li><strong>Atualização:</strong> <code>python raspar_powerbi_der.py</code>, <code>python gerar_malha_rodoviaria.py</code> (quando a malha mudar) e <code>python gerar_dados_painel.py</code>.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer class="fad-footer">
+        <div class="fad-footer__inner">
+            <div>SIGMA-PLI — Sistema Integrado PLI/SP</div>
+            <div>© 2026 Desenvolvido por VPC-GEOSER</div>
+        </div>
+    </footer>
+
+</body>
+</html>
