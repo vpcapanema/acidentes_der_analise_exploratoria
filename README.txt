@@ -82,17 +82,19 @@ RELATÓRIOS (4 arquivos):
 GRÁFICOS INTERATIVOS (29 arquivos):
   Visão Geral:
   ├─ 01_total_acidentes_por_ano.html
-  ├─ 02_vitimas_por_gravidade.html
   ├─ 03_total_vitimas_por_ano.html
   ├─ 04_tipos_acidentes.html
-  ├─ 29_resumo_estatistico.html
+  ├─ 07_tipos_ocorrencias.html
+  ├─ 11_acidentes_por_sentido.html
+  └─ 29_resumo_estatistico.html
 
   Séries Temporais:
   ├─ 08_serie_temporal_acidentes.html
   ├─ 09_serie_temporal_vitimas.html
   ├─ 16_acidentes_dia_semana.html
   ├─ 22_analise_sazonal.html
-  └─ 26_tendencia_variacao_mensal.html
+  ├─ 26_tendencia_variacao_mensal.html
+  └─ 27_analise_percentis.html
 
   Análise Geográfica:
   ├─ 05_rodovias_mais_acidentes.html
@@ -102,22 +104,20 @@ GRÁFICOS INTERATIVOS (29 arquivos):
   ├─ 12_distribuicao_km.html
   └─ 15_densidade_km.html
 
-  Vítimas e Severidade:
+  Vítimas e Gravidade:
+  ├─ 02_vitimas_por_gravidade.html
   ├─ 10_severidade_acidentes.html
   ├─ 14_comparacao_vitimas.html
   ├─ 23_media_vitimas_tipo_acidente.html
-  ├─ 25_boxplot_vitimas_regional.html
-  └─ 27_analise_percentis.html
+  └─ 25_boxplot_vitimas_regional.html
 
-  Padrões e Correlações:
+  Padrões e Relações:
   ├─ 17_scatter_km_vitimas.html
   ├─ 18_tipos_acidentes_gravidade.html
   ├─ 19_matriz_correlacao.html
   └─ 28_matriz_rodovia_tipo.html
 
   Análise de Risco:
-  ├─ 11_acidentes_por_sentido.html
-  ├─ 07_tipos_ocorrencias.html
   ├─ 20_top_rodovias_perigosas.html
   └─ 21_taxa_mortalidade_rodovia.html
 

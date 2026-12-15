@@ -1,15 +1,31 @@
 import pandas as pd
 import plotly.graph_objects as go
-from plotly.subplots import make_subplots
 from comum_graficos import (carregar, rotulo_anos, salvar_grafico_acessivel,
                             COR_TOTAL, COR_LEVE, COR_GRAVE, COR_FATAL)
 
 df, ANOS, _ = carregar()
 ROT = rotulo_anos(ANOS)
 N = len(ANOS)
-LEGENDA = dict(orientation='h', yanchor='top', y=-0.18, xanchor='center', x=0.5, itemwidth=80)
+FONTE = dict(size=11)
+LEG_TOPO = dict(orientation='h', yanchor='bottom', y=1.0, xanchor='left', x=0,
+                font=dict(size=11), tracegroupgap=0)
 
 print("Gerando gráficos avançados...")
+
+
+def titulo(txt, sub):
+    """Título curto à esquerda com subtítulo em <sup>."""
+    return dict(text=f'<b>{txt}</b><br><sup>{sub}</sup>', x=0, xanchor='left',
+                y=0.96, yanchor='top', font=dict(size=15))
+
+
+def base(fig, txt, sub, altura=520, legenda=True, **extra):
+    """Layout comum: título à esquerda, legenda única horizontal acima do gráfico."""
+    fig.update_layout(title=titulo(txt, sub), template='plotly_white', font=FONTE,
+                      height=altura, showlegend=legenda, legend=LEG_TOPO, **extra)
+    fig.update_xaxes(automargin=True)
+    fig.update_yaxes(automargin=True)
+
 
 # ===== GRÁFICO 8: SÉRIE TEMPORAL DE ACIDENTES MENSAIS =====
 df['Mes'] = df['Data Abertura'].dt.month
@@ -17,9 +33,8 @@ meses_nomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'O
 
 CLASSES = [('Acidente Sem Vítima', 'Sem vítima', COR_LEVE),
            ('Acidente Com Vítima', 'Com vítima', COR_GRAVE),
-           ('Acidente Com Vítima Fatal', 'Com vítima fatal', COR_FATAL)]
-VITIMAS = [('Leve', 'Leves', COR_LEVE), ('Grave', 'Graves',
-                                         COR_GRAVE), ('Fatal', 'Fatais', COR_FATAL)]
+           ('Acidente Com Vítima Fatal', 'Fatal', COR_FATAL)]
+VITIMAS = [('Leve', 'Leve', COR_LEVE), ('Grave', 'Grave', COR_GRAVE), ('Fatal', 'Fatal', COR_FATAL)]
 df['Periodo'] = df['Data Abertura'].dt.to_period('M').dt.to_timestamp()
 ULT = df['Data Abertura'].max()
 AVISO_PARCIAL = f"{ULT.strftime('%m/%Y')} parcial (até {ULT.strftime('%d/%m')})"
@@ -36,135 +51,113 @@ def serie_mensal(modo):
         else:
             s = df.groupby('Periodo')[chave].sum()
         s = s.reindex(idx, fill_value=0)
-        fig.add_trace(go.Scatter(x=idx, y=s.values, mode='lines+markers', name=nome,
-                                 marker=dict(size=6, color=cor), line=dict(width=2.5, color=cor),
+        fig.add_trace(go.Scatter(x=idx, y=s.values, mode='lines', name=nome,
+                                 line=dict(width=2.5, color=cor),
                                  hovertemplate='%{x|%m/%Y}: %{y:,.0f}<extra>' + nome + '</extra>'))
-    fig.add_annotation(x=idx[-1], y=1, yref='paper', text=f'⚠️ {AVISO_PARCIAL}', showarrow=False,
-                       xanchor='right', yanchor='bottom', font=dict(size=10, color='#555'))
-    fig.update_xaxes(dtick='M3', tickformat='%m/%Y', tickangle=-45)
+        fig.add_trace(go.Scatter(x=[idx[-1]], y=[s.values[-1]], mode='markers', showlegend=False,
+                                 marker=dict(size=8, color='white', line=dict(width=2, color=cor)),
+                                 hoverinfo='skip'))
+    fig.update_xaxes(dtick='M6', tickformat='%m/%y', title_text=None)
+    fig.update_yaxes(rangemode='tozero')
     return fig
 
 
 fig8 = serie_mensal('classe')
-fig8.update_layout(
-    title=f'<b>Série Temporal: Acidentes por Mês e Classificação ({ROT})</b>',
-    xaxis_title='Mês', yaxis_title='Quantidade de Acidentes', hovermode='x unified',
-    template='plotly_white', font=dict(size=11), height=650,
-    legend=LEGENDA, margin=dict(b=130, t=90)
-)
+base(fig8, 'Os acidentes por mês estão subindo ou caindo?',
+     f'Acidentes por mês e classificação · círculo = {AVISO_PARCIAL}',
+     yaxis_title='Acidentes por mês', hovermode='x unified')
 salvar_grafico_acessivel(fig8, '08_serie_temporal_acidentes.html', 'Série Temporal de Acidentes')
 print("✓ Gráfico 8 salvo")
 
 # ===== GRÁFICO 9: SÉRIE TEMPORAL DE VÍTIMAS MENSAIS =====
 fig9 = serie_mensal('vitima')
-fig9.update_layout(
-    title=f'<b>Série Temporal: Vítimas por Mês e Gravidade ({ROT})</b>',
-    xaxis_title='Mês', yaxis_title='Vítimas', hovermode='x unified',
-    template='plotly_white', font=dict(size=11), height=650,
-    legend=LEGENDA, margin=dict(b=130, t=90)
-)
+base(fig9, 'Quantas vítimas por mês, e quão graves?',
+     f'Vítimas por mês e gravidade · círculo = {AVISO_PARCIAL} · registro de 2025 mudou',
+     yaxis_title='Vítimas por mês', hovermode='x unified')
 salvar_grafico_acessivel(fig9, '09_serie_temporal_vitimas.html', 'Série Temporal de Vítimas')
 print("✓ Gráfico 9 salvo")
 
-# ===== GRÁFICO 10: TAXA DE SEVERIDADE (GRAVES E FATAIS) =====
-df['Severidade'] = ((df['Grave'] + df['Fatal'] * 2) /
-                    (df['Leve'] + df['Grave'] + df['Fatal'] + 1)) * 100
-
+# ===== GRÁFICO 10: GRAVIDADE DOS ACIDENTES POR ANO (barras 100%) =====
+# Substitui o boxplot do índice de severidade (contagens pequenas, pouco legível).
+cont = (df.groupby(['Ano', 'Ocorrencia']).size().unstack(fill_value=0).reindex(ANOS))
 fig10 = go.Figure()
-for ano in ANOS:
-    fig10.add_trace(go.Box(y=df.loc[df['Ano'] == ano, 'Severidade'], name=str(ano),
-                           marker_color=COR_TOTAL, line=dict(color=COR_TOTAL), boxmean='sd',
-                           showlegend=False))
-fig10.update_layout(
-    title=f'<b>Distribuição do Índice de Severidade dos Acidentes ({ROT})</b>',
-    yaxis_title='Índice de Severidade (%)', hovermode='y unified',
-    template='plotly_white', font=dict(size=11), height=550,
-    xaxis_title='Ano', margin=dict(b=60)
-)
-salvar_grafico_acessivel(fig10, '10_severidade_acidentes.html', 'Severidade dos Acidentes')
+for chave, nome, cor in CLASSES:
+    pct = cont[chave] / cont.sum(axis=1) * 100
+    fig10.add_trace(go.Bar(
+        x=[str(a) for a in ANOS], y=pct.values, name=nome, marker_color=cor,
+        text=[f'{p:.1f}%' for p in pct.values], textposition='inside',
+        insidetextanchor='middle', textfont=dict(color='white', size=11),
+        customdata=cont[chave].values,
+        hovertemplate='%{x}: %{customdata:,.0f} acidentes (%{y:.1f}%)<extra>' + nome + '</extra>'))
+base(fig10, 'A gravidade dos acidentes mudou de um ano para o outro?',
+     f'% de acidentes por classificação · {AVISO_PARCIAL} · registro de 2025 mudou',
+     barmode='stack', yaxis_title='% dos acidentes do ano', xaxis_title=None,
+     yaxis=dict(range=[0, 100], ticksuffix='%'), bargap=0.25)
+salvar_grafico_acessivel(fig10, '10_severidade_acidentes.html', 'Gravidade dos Acidentes por Ano')
 print("✓ Gráfico 10 salvo")
 
 # ===== GRÁFICO 11: DISTRIBUIÇÃO POR SENTIDO =====
-# O padrão de registro mudou ao longo do tempo: Crescente/Decrescente -> pontos cardeais.
-# Agrupamos por padrão de registro (predominante em cada ano), não por ano fixo.
-CRESC = {'Crescente', 'Decrescente'}
-CARD = {'Norte', 'Sul', 'Leste', 'Oeste'}
+# O padrão de registro mudou: Crescente/Decrescente -> pontos cardeais.
+CRESC = ['Crescente', 'Decrescente']
+CARD = ['Norte', 'Sul', 'Leste', 'Oeste']
 # Crescente/Decrescente em verde-azulado; pontos cardeais em cinzas; nunca cores de gravidade/ano
 TOM_SENT = {
     'Crescente': '#1f5f5b', 'Decrescente': '#7bb8b1',
     'Norte': '#3d4a55', 'Sul': '#6b7884', 'Leste': '#98a4ae', 'Oeste': '#c9d1d8',
     'Outros': '#eef1f4',
 }
-
-
-def padrao_ano(s):
-    n_cresc = s.reindex(list(CRESC)).fillna(0).sum()
-    n_card = s.reindex(list(CARD)).fillna(0).sum()
-    return 'Crescente/Decrescente' if n_cresc >= n_card else 'Coordenadas Cardeais'
-
-
-sent_ano, padrao = {}, {}
-for ano in ANOS:
-    raw = df.loc[df['Ano'] == ano, 'Sentido'].value_counts()
-    padrao[ano] = padrao_ano(raw)
-    principais = CRESC if padrao[ano] == 'Crescente/Decrescente' else CARD
-    ser = raw[raw.index.isin(principais)].sort_values(ascending=False)
-    outros = raw[~raw.index.isin(principais)].sum()
-    if outros > 0:
-        ser['Outros'] = outros
-    sent_ano[ano] = ser
-
-grupos = {}
-for ano in ANOS:
-    grupos.setdefault(padrao[ano], []).append(ano)
-nota = '; '.join(f"{p}: {', '.join(str(a) for a in anos)}" for p, anos in grupos.items())
-
-fig11 = make_subplots(
-    rows=1, cols=N,
-    subplot_titles=tuple(f'{ano}<br><sup>{padrao[ano]}</sup>' for ano in ANOS),
-    specs=[[{'type': 'pie'}] * N]
-)
-for k, ano in enumerate(ANOS, start=1):
-    s = sent_ano[ano]
-    fig11.add_trace(
-        go.Pie(labels=s.index, values=s.values, name=str(ano),
-               marker=dict(colors=[TOM_SENT.get(lab, '#c3ccd4') for lab in s.index])),
-        row=1, col=k
-    )
-fig11.update_layout(
-    title_text=(f'<b>Acidentes por Sentido da Via ({ROT})</b><br><sup>⚠️ O padrão de registro '
-                'do sentido mudou: de Crescente/Decrescente para coordenadas cardeais '
-                '(Norte/Sul/Leste/Oeste).</sup>'),
-    height=550,
-    font=dict(size=11)
-)
+COR_TEXTO_CLARO = {'Decrescente', 'Leste', 'Oeste', 'Outros'}
+ORDEM_SENT = CRESC + CARD + ['Outros']
+sent = df.groupby(['Ano', df['Sentido'].where(df['Sentido'].isin(ORDEM_SENT), 'Outros')]
+                  ).size().unstack(fill_value=0).reindex(index=ANOS, columns=ORDEM_SENT,
+                                                         fill_value=0)
+pct_sent = sent.div(sent.sum(axis=1), axis=0) * 100
+fig11 = go.Figure()
+for cat in ORDEM_SENT:
+    if sent[cat].sum() == 0:
+        continue
+    fig11.add_trace(go.Bar(
+        y=[str(a) for a in ANOS], x=pct_sent[cat].values, name=cat, orientation='h',
+        marker=dict(color=TOM_SENT[cat], line=dict(width=0.5, color='white')),
+        text=[f'{p:.0f}%' if p >= 6 else '' for p in pct_sent[cat].values],
+        textposition='inside', insidetextanchor='middle',
+        textfont=dict(color='#1b2530' if cat in COR_TEXTO_CLARO else 'white', size=11),
+        customdata=sent[cat].values,
+        hovertemplate='%{y}: %{customdata:,.0f} acidentes (%{x:.1f}%)<extra>' + cat + '</extra>'))
+base(fig11, 'Em que sentido da via ocorrem os acidentes?',
+     '% de acidentes por sentido · registro mudou de Cresc./Decresc. para pontos cardeais',
+     barmode='stack', xaxis=dict(range=[0, 100], ticksuffix='%'), yaxis=dict(autorange='reversed'),
+     xaxis_title=None, bargap=0.3)
+fig11.update_layout(legend=dict(LEG_TOPO, entrywidth=0, traceorder='normal'))
 salvar_grafico_acessivel(fig11, '11_acidentes_por_sentido.html', 'Acidentes por Sentido')
 print("✓ Gráfico 11 salvo")
 
-# ===== GRÁFICO 12: DISTRIBUIÇÃO DE KM =====
-fig12 = make_subplots(rows=1, cols=N, subplot_titles=tuple(str(a) for a in ANOS),
-                      shared_yaxes=True, shared_xaxes=True)
-for k, ano in enumerate(ANOS, start=1):
-    fig12.add_trace(go.Histogram(
-        x=df.loc[df['Ano'] == ano, 'Km'].dropna(), nbinsx=50, name=str(ano),
-        marker_color=COR_TOTAL, showlegend=False,
-        xbins=dict(start=0, end=float(df['Km'].max()), size=float(df['Km'].max()) / 50)
-    ), row=1, col=k)
-    fig12.update_xaxes(title_text='Quilometragem (km)', row=1, col=k)
-fig12.update_yaxes(title_text='Quantidade', row=1, col=1)
-fig12.update_layout(
-    title=f'<b>Distribuição de Acidentes por Kilometragem ({ROT})</b>',
-    template='plotly_white', font=dict(size=11), height=550, bargap=0.05
-)
+# ===== GRÁFICO 12: ONDE NA RODOVIA (KM) =====
+# Um único gráfico por faixa de 100 km, em vez de histogramas repetidos por ano.
+PASSO = 100
+km = df['Km'].dropna()
+topo = int(km.max() // PASSO) * PASSO
+faixas = list(range(0, topo + PASSO, PASSO))
+rot_faixas = [f'{a}-{a + PASSO}' for a in faixas]
+cnt_km = pd.cut(km, bins=faixas + [faixas[-1] + PASSO], right=False, labels=rot_faixas
+                ).value_counts().reindex(rot_faixas)
+pct_km = cnt_km / cnt_km.sum() * 100
+fig12 = go.Figure(go.Bar(
+    x=rot_faixas, y=cnt_km.values, marker_color=COR_TOTAL,
+    text=[f'{p:.0f}%' for p in pct_km.values], textposition='outside', cliponaxis=False,
+    hovertemplate='km %{x}: %{y:,.0f} acidentes<extra></extra>'))
+base(fig12, 'Em que trechos (km) das rodovias há mais acidentes?',
+     f'Acidentes por faixa de 100 km e % do total · {ROT} · {AVISO_PARCIAL}',
+     legenda=False, xaxis_title='Quilômetro da rodovia', yaxis_title='Acidentes', bargap=0.15)
+fig12.update_xaxes(tickangle=-45)
+fig12.update_yaxes(range=[0, cnt_km.max() * 1.15])
 salvar_grafico_acessivel(fig12, '12_distribuicao_km.html', 'Distribuição por Quilometragem')
 print("✓ Gráfico 12 salvo")
 
 # ===== GRÁFICO 13: HEATMAP - ACIDENTES POR RODOVIA E MÊS =====
 df['Mes_Nome'] = df['Mes'].map(dict(zip(range(1, 13), meses_nomes)))
-
-# Top 15 rodovias (ordem fixa em todos os anos)
-top_rodovias = list(df['Rodovia'].value_counts().head(15).index)
-df_heatmap = df[df['Rodovia'].isin(top_rodovias)]
+TOP = 10
+top_rodovias = list(df['Rodovia'].value_counts().head(TOP).index)
 
 
 def formatar_rodovia(r):
@@ -174,31 +167,16 @@ def formatar_rodovia(r):
         return f"SP-{r}"
 
 
-rotulos_rod = [formatar_rodovia(r) for r in top_rodovias]
-espaco = 0.08
-largura = (1 - espaco * (N - 1)) / N
-
-fig13 = make_subplots(
-    rows=1, cols=N, subplot_titles=tuple(str(a) for a in ANOS),
-    specs=[[{'type': 'heatmap'}] * N], horizontal_spacing=espaco
-)
-for k, ano in enumerate(ANOS, start=1):
-    h = (df_heatmap[df_heatmap['Ano'] == ano].groupby(['Rodovia', 'Mes_Nome']).size()
-         .unstack(fill_value=0).reindex(index=top_rodovias, columns=meses_nomes, fill_value=0))
-    x_fim = (k - 1) * (largura + espaco) + largura
-    fig13.add_trace(
-        go.Heatmap(z=h.values, x=meses_nomes, y=rotulos_rod,
-                   colorscale=[[0, '#ffffff'], [1, COR_TOTAL]], name=str(ano),
-                   colorbar=dict(x=min(x_fim + 0.005, 1.0), len=0.8, thickness=10)),
-        row=1, col=k
-    )
-    fig13.update_xaxes(title_text='Mês', row=1, col=k, tickfont=dict(size=7), tickangle=-45)
-    fig13.update_yaxes(tickfont=dict(size=7), row=1, col=k, **
-                       ({'title_text': 'Rodovia'} if k == 1 else {}))
-fig13.update_layout(
-    title_text=f'<b>Heatmap: Acidentes por Rodovia e Mês (Top 15 Rodovias, {ROT})</b>',
-    height=550, font=dict(size=8), margin=dict(l=80, r=30, t=60, b=80)
-)
+h = (df[df['Rodovia'].isin(top_rodovias)].groupby(['Rodovia', 'Mes_Nome']).size()
+     .unstack(fill_value=0).reindex(index=top_rodovias, columns=meses_nomes, fill_value=0))
+fig13 = go.Figure(go.Heatmap(
+    z=h.values, x=meses_nomes, y=[formatar_rodovia(r) for r in top_rodovias],
+    colorscale=[[0, '#ffffff'], [1, COR_TOTAL]], showscale=False,
+    text=h.values, texttemplate='%{text}', textfont=dict(size=9), xgap=1, ygap=1,
+    hovertemplate='%{y} em %{x}: %{z:,.0f} acidentes<extra></extra>'))
+base(fig13, f'Quais as {TOP} rodovias mais críticas e em que meses?',
+     f'Acidentes por rodovia e mês, soma de {ROT} · {AVISO_PARCIAL}',
+     legenda=False, yaxis=dict(autorange='reversed'))
 salvar_grafico_acessivel(fig13, '13_heatmap_rodovia_mes.html', 'Heatmap Rodovia x Mês')
 print("✓ Gráfico 13 salvo")
 

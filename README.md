@@ -67,45 +67,46 @@ python gerar_indice_graficos.py; python gerar_relatorio_detalhado.py
 
 ## 🎨 Visualizações Incluídas
 
-### 📈 Visão Geral (5 gráficos)
-- Total de acidentes por ano
-- Total de vítimas por ano
-- Tipos de acidentes
-- Acidentes por sentido da via
-- Resumo estatístico comparativo
+### 📈 Visão Geral (6 gráficos)
+- Acidentes por ano (por classificação)
+- Vítimas por ano (por gravidade)
+- Tipos de acidente mais frequentes
+- Gravidade dos acidentes por ano (%)
+- Acidentes por sentido da via (%)
+- Resumo por ano: acidentes e vítimas
 
-### 👥 Análise de Vítimas (6 gráficos)
-- Vítimas por gravidade
-- Comparação de vítimas entre anos
+### 👥 Análise de Vítimas (5 gráficos)
+- Gravidade das vítimas por ano (%)
+- Vítimas por ano e gravidade
 - Média de vítimas por tipo de acidente
-- Análise de percentis
-- Índice de severidade
-- Distribuição por regional
+- Gravidade dos acidentes de um ano para o outro
+- Gravidade dos acidentes por regional
 
-### ⏱️ Séries Temporais (5 gráficos)
-- Série temporal de acidentes
-- Série temporal de vítimas
-- Acidentes por dia da semana
-- Análise sazonal
-- Taxa de variação mensal
+### ⏱️ Séries Temporais (6 gráficos)
+- Acidentes por mês
+- Vítimas por mês e gravidade
+- Acidentes por dia da semana e ano
+- Acidentes e óbitos mês a mês
+- Variação mensal frente ao mesmo mês do ano anterior
+- Acidentes por mês e ano (sazonalidade)
 
 ### 🗺️ Análise Geográfica (6 gráficos)
-- Top rodovias com mais acidentes
+- Rodovias com mais acidentes, por ano
 - Acidentes por regional
-- Heatmaps (rodovia x mês, regional)
-- Distribuição por quilometragem
-- Densidade por faixa de KM
+- Rodovias mais críticas por mês
+- Acidentes e óbitos por regional e ano
+- Acidentes por faixa de 100 km
+- Acidentes por faixa de 50 km
 
-### 🔍 Padrões e Correlações (5 gráficos)
-- Matriz de correlação
-- Scatter KM vs Vítimas
-- Tipos de acidentes por gravidade
-- Matriz rodovia x tipo de acidente
-- Tipos de ocorrências
+### 🔍 Padrões e Relações (4 gráficos)
+- Acidentes por dia da semana e mês
+- Percentual de acidentes fatais por faixa de km
+- Tipos de acidente: peso e % de fatais
+- Tipo de acidente predominante por rodovia
 
 ### ⚠️ Análise de Risco (2 gráficos)
-- Top 20 rodovias mais perigosas
-- Taxa de mortalidade por rodovia
+- 12 rodovias mais perigosas (índice de periculosidade)
+- Rodovias com maior mortalidade (óbitos por 100 acidentes)
 
 ## 🛠️ Tecnologias Utilizadas
 

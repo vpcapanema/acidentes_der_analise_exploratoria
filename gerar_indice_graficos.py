@@ -8,195 +8,212 @@ Gerado a partir de dados_completos.csv (BI DER/SP, 2023-2026)
 graficos = {
     "VISÃO GERAL": {
         "01_total_acidentes_por_ano.html": {
-            "titulo": "Total de Acidentes por Ano",
-            "descricao": "Comparação visual do total de acidentes entre 2023 e 2026",
-            "tipo": "Bar Chart",
-            "variaveis": ["Ano", "Quantidade"]
-        },
-        "02_vitimas_por_gravidade.html": {
-            "titulo": "Vítimas por Tipo de Gravidade",
-            "descricao": "Comparação de vítimas leves, graves e fatais entre os anos",
-            "tipo": "Grouped Bar Chart",
-            "variaveis": ["Gravidade", "2023", "2024", "2025", "2026"]
+            "titulo": "Quantos acidentes ocorrem por ano?",
+            "descricao": ("Acidentes por ano, com o total no topo e a divisão por classificação "
+                          "(sem vítima, com vítima, fatal)"),
+            "tipo": "Stacked Bar Chart",
+            "variaveis": ["Ano", "Classificação", "Acidentes"]
         },
         "03_total_vitimas_por_ano.html": {
-            "titulo": "Total de Vítimas por Ano",
-            "descricao": "Número total de vítimas registradas em cada ano",
-            "tipo": "Bar Chart",
-            "variaveis": ["Ano", "Total"]
+            "titulo": "Quantas vítimas por ano?",
+            "descricao": ("Vítimas por ano, com o total no topo e a divisão por gravidade (leve, "
+                          "grave, fatal)"),
+            "tipo": "Stacked Bar Chart",
+            "variaveis": ["Ano", "Gravidade", "Vítimas"]
         },
         "04_tipos_acidentes.html": {
-            "titulo": "Top 10 Tipos de Acidentes",
-            "descricao": "Ranking dos principais tipos de acidentes registrados",
-            "tipo": "Horizontal Bar Chart",
-            "variaveis": ["Tipo", "Quantidade"]
+            "titulo": "Quais tipos de acidente mais pesam?",
+            "descricao": ("Os 10 tipos de acidente mais frequentes no período, divididos por "
+                          "classificação"),
+            "tipo": "Horizontal Stacked Bar Chart",
+            "variaveis": ["Tipo", "Classificação", "Acidentes"]
+        },
+        "07_tipos_ocorrencias.html": {
+            "titulo": "Qual a gravidade dos acidentes?",
+            "descricao": "Proporção (%) de cada classificação de acidente em cada ano",
+            "tipo": "100% Stacked Bar Chart",
+            "variaveis": ["Ano", "Classificação", "% dos acidentes"]
+        },
+        "11_acidentes_por_sentido.html": {
+            "titulo": "Em que sentido da via ocorrem os acidentes?",
+            "descricao": ("Proporção (%) de acidentes por sentido em cada ano (registro mudou de "
+                          "crescente/decrescente para pontos cardeais)"),
+            "tipo": "100% Horizontal Stacked Bar Chart",
+            "variaveis": ["Ano", "Sentido", "% dos acidentes"]
         },
         "29_resumo_estatistico.html": {
-            "titulo": "Resumo Estatístico Comparativo",
-            "descricao": "Estatísticas-chave comparadas entre 2023 e 2026",
-            "tipo": "Grouped Bar Chart",
-            "variaveis": ["Métrica", "2023", "2024", "2025", "2026"]
+            "titulo": "Resumo por ano: acidentes e vítimas",
+            "descricao": ("Dois painéis lado a lado com acidentes e vítimas por ano, coloridos "
+                          "por gravidade"),
+            "tipo": "Stacked Bar Chart (2 painéis)",
+            "variaveis": ["Ano", "Gravidade", "Acidentes", "Vítimas"]
         }
     },
 
     "ANÁLISE DE VÍTIMAS": {
-        "10_severidade_acidentes.html": {
-            "titulo": "Distribuição do Índice de Severidade",
-            "descricao": "Box plot da distribuição de severidade dos acidentes",
-            "tipo": "Box Plot",
-            "variaveis": ["Índice", "Ano"]
+        "02_vitimas_por_gravidade.html": {
+            "titulo": "Qual a gravidade das vítimas?",
+            "descricao": "Peso (%) de vítimas leves, graves e fatais em cada ano",
+            "tipo": "100% Horizontal Stacked Bar Chart",
+            "variaveis": ["Ano", "Gravidade", "% das vítimas"]
         },
         "14_comparacao_vitimas.html": {
-            "titulo": "Comparação de Vítimas 2023 a 2026",
-            "descricao": "Comparação lado a lado das categorias de vítimas",
-            "tipo": "Grouped Bar Chart",
-            "variaveis": ["Leve", "Grave", "Fatal", "Total"]
+            "titulo": "Quantas vítimas por ano e qual a gravidade?",
+            "descricao": "Vítimas por ano divididas em leves, graves e fatais, com o total no topo",
+            "tipo": "Stacked Bar Chart",
+            "variaveis": ["Ano", "Gravidade", "Vítimas"]
         },
         "23_media_vitimas_tipo_acidente.html": {
-            "titulo": "Média de Vítimas por Tipo de Acidente",
-            "descricao": "Top 15 tipos de acidentes com maior número médio de vítimas",
-            "tipo": "Horizontal Bar Chart",
-            "variaveis": ["Tipo", "Média"]
+            "titulo": "Quantas vítimas cada tipo de acidente causa, em média?",
+            "descricao": ("Média de vítimas por acidente nos 10 tipos com maior média (mínimo de "
+                          "100 casos), decomposta em leves, graves e fatais"),
+            "tipo": "Horizontal Stacked Bar Chart",
+            "variaveis": ["Tipo", "Gravidade", "Vítimas por acidente"]
+        },
+        "10_severidade_acidentes.html": {
+            "titulo": "A gravidade dos acidentes mudou de um ano para o outro?",
+            "descricao": "Proporção (%) de acidentes sem vítima, com vítima e fatais em cada ano",
+            "tipo": "100% Stacked Bar Chart",
+            "variaveis": ["Ano", "Classificação", "% dos acidentes"]
         },
         "25_boxplot_vitimas_regional.html": {
-            "titulo": "Distribuição de Vítimas por Regional",
-            "descricao": "Box plots comparando distribuição de vítimas por região",
-            "tipo": "Box Plot",
-            "variaveis": ["Regional", "Vítimas"]
-        },
-        "27_analise_percentis.html": {
-            "titulo": "Análise de Percentis",
-            "descricao": "Percentis (10, 25, 50, 75, 90, 95, 99) de vítimas",
-            "tipo": "Line Chart",
-            "variaveis": ["Percentil", "Vítimas"]
+            "titulo": "Quais regionais têm acidentes mais graves?",
+            "descricao": ("Classificação dos acidentes (%) em cada regional, ordenada pela "
+                          "parcela de acidentes fatais"),
+            "tipo": "100% Horizontal Stacked Bar Chart",
+            "variaveis": ["Regional", "Classificação", "% dos acidentes"]
         }
     },
 
     "SÉRIES TEMPORAIS": {
         "08_serie_temporal_acidentes.html": {
-            "titulo": "Série Temporal: Acidentes por Mês",
-            "descricao": "Evolução mensal de acidentes ao longo de 2023 a 2026 (2026 até 15/12)",
+            "titulo": "Os acidentes por mês estão subindo ou caindo?",
+            "descricao": ("Acidentes por mês e classificação, de 2023 a 2026 (2026 até 15/12; "
+                          "último mês parcial marcado com círculo)"),
             "tipo": "Line Chart",
-            "variaveis": ["Data", "Acidentes", "Ano"]
+            "variaveis": ["Mês", "Classificação", "Acidentes"]
         },
         "09_serie_temporal_vitimas.html": {
-            "titulo": "Série Temporal: Total de Vítimas por Mês",
-            "descricao": "Evolução mensal do total de vítimas",
+            "titulo": "Quantas vítimas por mês, e quão graves?",
+            "descricao": ("Vítimas por mês e gravidade (leve, grave, fatal); o registro de "
+                          "vítimas mudou em 2025"),
             "tipo": "Line Chart",
-            "variaveis": ["Data", "Vítimas", "Ano"]
+            "variaveis": ["Mês", "Gravidade", "Vítimas"]
         },
         "16_acidentes_dia_semana.html": {
-            "titulo": "Acidentes por Dia da Semana",
-            "descricao": "Comparação de frequência de acidentes por dia da semana",
-            "tipo": "Grouped Bar Chart",
-            "variaveis": ["Dia", "2023", "2024", "2025", "2026"]
+            "titulo": "Quais dias da semana têm mais acidentes?",
+            "descricao": ("Acidentes por ano e dia da semana, com intensidade de cor "
+                          "proporcional ao volume"),
+            "tipo": "Heatmap",
+            "variaveis": ["Ano", "Dia da semana", "Acidentes"]
         },
         "22_analise_sazonal.html": {
-            "titulo": "Análise Sazonal: Acidentes vs Óbitos",
-            "descricao": "Comparação mensal de acidentes e óbitos com duplo eixo Y",
-            "tipo": "Bar + Line Chart",
-            "variaveis": ["Mês", "Acidentes", "Óbitos"]
+            "titulo": "Como os acidentes variam mês a mês?",
+            "descricao": ("Acidentes por mês (barras empilhadas por classificação) e óbitos "
+                          "(linha, eixo à direita)"),
+            "tipo": "Stacked Bar + Line Chart (duplo eixo)",
+            "variaveis": ["Mês", "Classificação", "Acidentes", "Óbitos"]
         },
         "26_tendencia_variacao_mensal.html": {
-            "titulo": "Taxa de Variação Mensal",
-            "descricao": ("Percentual de variação mensal de acidentes em relação ao ano anterior "
-                          "(2024 vs 2023, 2025 vs 2024, 2026 vs 2025; "
-                          "dezembro de 2026 omitido por ser parcial)"),
+            "titulo": "Os acidentes estão subindo ou caindo?",
+            "descricao": ("Variação % do total de acidentes de cada mês em relação ao mesmo mês "
+                          "do ano anterior (mês parcial fora)"),
             "tipo": "Bar Chart",
-            "variaveis": ["Período", "Variação %"]
+            "variaveis": ["Mês", "Variação %"]
+        },
+        "27_analise_percentis.html": {
+            "titulo": "Em que meses acontecem mais acidentes?",
+            "descricao": ("Acidentes por mês e ano, com valores anotados (sazonalidade; * mês "
+                          "parcial)"),
+            "tipo": "Heatmap",
+            "variaveis": ["Ano", "Mês", "Acidentes"]
         }
     },
 
     "ANÁLISE GEOGRÁFICA": {
         "05_rodovias_mais_acidentes.html": {
-            "titulo": "Top 15 Rodovias com Mais Acidentes",
-            "descricao": "Ranking das rodovias com maior volume de acidentes",
-            "tipo": "Horizontal Bar Chart",
-            "variaveis": ["Rodovia", "Acidentes"]
+            "titulo": "Quais rodovias concentram acidentes?",
+            "descricao": "As 12 rodovias com mais acidentes, em acidentes por ano",
+            "tipo": "Heatmap",
+            "variaveis": ["Rodovia", "Ano", "Acidentes"]
         },
         "06_acidentes_por_regional.html": {
-            "titulo": "Acidentes por Regional",
-            "descricao": "Distribuição de acidentes entre regionais da DER",
-            "tipo": "Grouped Bar Chart",
-            "variaveis": ["Regional", "2023", "2024", "2025", "2026"]
-        },
-        "12_distribuicao_km.html": {
-            "titulo": "Distribuição de Acidentes por Quilometragem",
-            "descricao": "Histograma da distribuição de acidentes ao longo dos km",
-            "tipo": "Histogram",
-            "variaveis": ["KM", "Frequência"]
+            "titulo": "Quais regionais têm mais acidentes?",
+            "descricao": "Acidentes por regional no período, divididos por classificação",
+            "tipo": "Horizontal Stacked Bar Chart",
+            "variaveis": ["Regional", "Classificação", "Acidentes"]
         },
         "13_heatmap_rodovia_mes.html": {
-            "titulo": "Heatmap: Acidentes por Rodovia e Mês",
-            "descricao": "Mapa de calor mostrando padrões sazonais por rodovia",
+            "titulo": "Quais as 10 rodovias mais críticas e em que meses?",
+            "descricao": ("Acidentes por rodovia e mês, somados no período, para as 10 rodovias "
+                          "com mais acidentes"),
             "tipo": "Heatmap",
             "variaveis": ["Rodovia", "Mês", "Acidentes"]
         },
-        "15_densidade_km.html": {
-            "titulo": "Densidade por Faixa de Quilometragem",
-            "descricao": "Comparação de acidentes em faixas de km de 50 em 50",
-            "tipo": "Grouped Bar Chart",
-            "variaveis": ["Faixa KM", "2023", "2024", "2025", "2026"]
-        },
         "24_heatmap_regional.html": {
-            "titulo": "Heatmap Regional",
-            "descricao": "Mapa de calor de acidentes e vítimas por regional",
-            "tipo": "Heatmap",
-            "variaveis": ["Regional", "Métrica", "Valor"]
+            "titulo": "Onde se concentram acidentes e óbitos?",
+            "descricao": ("Dois mapas de calor lado a lado, de acidentes e de óbitos, por "
+                          "regional e ano"),
+            "tipo": "Heatmap (2 painéis)",
+            "variaveis": ["Regional", "Ano", "Acidentes", "Óbitos"]
+        },
+        "12_distribuicao_km.html": {
+            "titulo": "Em que trechos (km) das rodovias há mais acidentes?",
+            "descricao": "Acidentes por faixa de 100 km, com o percentual do total",
+            "tipo": "Bar Chart",
+            "variaveis": ["Faixa de km", "Acidentes"]
+        },
+        "15_densidade_km.html": {
+            "titulo": "Em quais trechos (km) se concentram os acidentes?",
+            "descricao": "Acidentes por faixa de 50 km, divididos por classificação",
+            "tipo": "Stacked Bar Chart",
+            "variaveis": ["Faixa de km", "Classificação", "Acidentes"]
         }
     },
 
-    "PADRÕES E CORRELAÇÕES": {
+    "PADRÕES E RELAÇÕES": {
+        "19_matriz_correlacao.html": {
+            "titulo": "Em que dia da semana e mês há mais acidentes?",
+            "descricao": "Acidentes por dia da semana e mês, somados no período",
+            "tipo": "Heatmap",
+            "variaveis": ["Dia da semana", "Mês", "Acidentes"]
+        },
         "17_scatter_km_vitimas.html": {
-            "titulo": "Scatter Plot: KM vs Vítimas",
-            "descricao": "Relação entre quilometragem e número de vítimas",
-            "tipo": "Scatter Plot",
-            "variaveis": ["KM", "Vítimas", "Rodovia"]
+            "titulo": "Em quais trechos o acidente é mais grave?",
+            "descricao": ("% de acidentes fatais por faixa de 50 km (faixas com 300 ou mais "
+                          "acidentes), com a média como referência"),
+            "tipo": "Bar Chart",
+            "variaveis": ["Faixa de km", "% fatais"]
         },
         "18_tipos_acidentes_gravidade.html": {
-            "titulo": "Tipos de Acidentes por Categoria de Gravidade",
-            "descricao": "Distribuição de gravidade dentro de cada tipo de acidente",
-            "tipo": "Stacked Bar Chart",
-            "variaveis": ["Tipo", "Gravidade", "Quantidade"]
-        },
-        "19_matriz_correlacao.html": {
-            "titulo": "Matriz de Correlação",
-            "descricao": "Correlações estatísticas entre variáveis numéricas",
-            "tipo": "Heatmap",
-            "variaveis": ["Variável1", "Variável2", "Correlação"]
-        },
-        "07_tipos_ocorrencias.html": {
-            "titulo": "Tipos de Ocorrências (Top 12)",
-            "descricao": "Tipos de ocorrências registradas nos acidentes",
-            "tipo": "Grouped Bar Chart",
-            "variaveis": ["Ocorrência", "2023", "2024", "2025", "2026"]
+            "titulo": "Quais tipos de acidente pesam mais e matam mais?",
+            "descricao": ("Os 8 tipos mais frequentes: acidentes por classificação e % de "
+                          "fatais, em dois painéis"),
+            "tipo": "Horizontal Stacked Bar Chart (2 painéis)",
+            "variaveis": ["Tipo", "Classificação", "Acidentes", "% fatais"]
         },
         "28_matriz_rodovia_tipo.html": {
-            "titulo": "Matriz: Rodovia x Tipo de Acidente",
-            "descricao": "Frequência de tipos de acidentes em principais rodovias",
+            "titulo": "Que tipo de acidente predomina em cada rodovia?",
+            "descricao": "Acidentes por tipo (8 mais frequentes) e rodovia (8 com mais acidentes)",
             "tipo": "Heatmap",
-            "variaveis": ["Rodovia", "Tipo", "Frequência"]
+            "variaveis": ["Tipo", "Rodovia", "Acidentes"]
         }
     },
 
     "ANÁLISE DE RISCO": {
         "20_top_rodovias_perigosas.html": {
-            "titulo": "Top 20 Rodovias Mais Perigosas",
-            "descricao": "Ranking por índice composto de periculosidade",
-            "tipo": "Horizontal Bar Chart",
-            "variaveis": ["Rodovia", "Índice", "Vítimas"]
+            "titulo": "Quais as 12 rodovias mais perigosas?",
+            "descricao": ("Índice de periculosidade (acidentes + 5 x graves + 20 x fatais) das "
+                          "12 rodovias de maior índice, por classificação"),
+            "tipo": "Horizontal Stacked Bar Chart",
+            "variaveis": ["Rodovia", "Classificação", "Índice"]
         },
         "21_taxa_mortalidade_rodovia.html": {
-            "titulo": "Taxa de Mortalidade por Rodovia",
-            "descricao": "Percentage de óbitos em relação ao total de acidentes",
+            "titulo": "Em quais rodovias o acidente mais mata?",
+            "descricao": ("Óbitos por 100 acidentes nas 12 rodovias de maior taxa (mínimo de 100 "
+                          "acidentes)"),
             "tipo": "Horizontal Bar Chart",
-            "variaveis": ["Rodovia", "Taxa %", "Total"]
-        },
-        "11_acidentes_por_sentido.html": {
-            "titulo": "Acidentes por Sentido da Via",
-            "descricao": "Comparação entre crescente e decrescente",
-            "tipo": "Pie Chart",
-            "variaveis": ["Sentido", "Percentual"]
+            "variaveis": ["Rodovia", "Óbitos por 100 acidentes"]
         }
     }
 }

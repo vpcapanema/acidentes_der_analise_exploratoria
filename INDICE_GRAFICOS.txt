@@ -5,199 +5,199 @@ TOTAL: 29 Gráficos em 6 Categorias
 
 
 ────────────────────────────────────────────────────────────────────────────────
-📊 VISÃO GERAL (5 gráficos)
+📊 VISÃO GERAL (6 gráficos)
 ────────────────────────────────────────────────────────────────────────────────
 
-  1. Total de Acidentes por Ano
+  1. Quantos acidentes ocorrem por ano?
      Arquivo: 01_total_acidentes_por_ano.html
-     Tipo: Bar Chart
-     Descrição: Comparação visual do total de acidentes entre 2023 e 2026
-     Variáveis: Ano, Quantidade
+     Tipo: Stacked Bar Chart
+     Descrição: Acidentes por ano, com o total no topo e a divisão por classificação (sem vítima, com vítima, fatal)
+     Variáveis: Ano, Classificação, Acidentes
 
-  2. Vítimas por Tipo de Gravidade
-     Arquivo: 02_vitimas_por_gravidade.html
-     Tipo: Grouped Bar Chart
-     Descrição: Comparação de vítimas leves, graves e fatais entre os anos
-     Variáveis: Gravidade, 2023, 2024, 2025, 2026
-
-  3. Total de Vítimas por Ano
+  2. Quantas vítimas por ano?
      Arquivo: 03_total_vitimas_por_ano.html
-     Tipo: Bar Chart
-     Descrição: Número total de vítimas registradas em cada ano
-     Variáveis: Ano, Total
+     Tipo: Stacked Bar Chart
+     Descrição: Vítimas por ano, com o total no topo e a divisão por gravidade (leve, grave, fatal)
+     Variáveis: Ano, Gravidade, Vítimas
 
-  4. Top 10 Tipos de Acidentes
+  3. Quais tipos de acidente mais pesam?
      Arquivo: 04_tipos_acidentes.html
-     Tipo: Horizontal Bar Chart
-     Descrição: Ranking dos principais tipos de acidentes registrados
-     Variáveis: Tipo, Quantidade
+     Tipo: Horizontal Stacked Bar Chart
+     Descrição: Os 10 tipos de acidente mais frequentes no período, divididos por classificação
+     Variáveis: Tipo, Classificação, Acidentes
 
-  5. Resumo Estatístico Comparativo
+  4. Qual a gravidade dos acidentes?
+     Arquivo: 07_tipos_ocorrencias.html
+     Tipo: 100% Stacked Bar Chart
+     Descrição: Proporção (%) de cada classificação de acidente em cada ano
+     Variáveis: Ano, Classificação, % dos acidentes
+
+  5. Em que sentido da via ocorrem os acidentes?
+     Arquivo: 11_acidentes_por_sentido.html
+     Tipo: 100% Horizontal Stacked Bar Chart
+     Descrição: Proporção (%) de acidentes por sentido em cada ano (registro mudou de crescente/decrescente para pontos cardeais)
+     Variáveis: Ano, Sentido, % dos acidentes
+
+  6. Resumo por ano: acidentes e vítimas
      Arquivo: 29_resumo_estatistico.html
-     Tipo: Grouped Bar Chart
-     Descrição: Estatísticas-chave comparadas entre 2023 e 2026
-     Variáveis: Métrica, 2023, 2024, 2025, 2026
+     Tipo: Stacked Bar Chart (2 painéis)
+     Descrição: Dois painéis lado a lado com acidentes e vítimas por ano, coloridos por gravidade
+     Variáveis: Ano, Gravidade, Acidentes, Vítimas
 
 ────────────────────────────────────────────────────────────────────────────────
 📊 ANÁLISE DE VÍTIMAS (5 gráficos)
 ────────────────────────────────────────────────────────────────────────────────
 
-  1. Distribuição do Índice de Severidade
-     Arquivo: 10_severidade_acidentes.html
-     Tipo: Box Plot
-     Descrição: Box plot da distribuição de severidade dos acidentes
-     Variáveis: Índice, Ano
+  1. Qual a gravidade das vítimas?
+     Arquivo: 02_vitimas_por_gravidade.html
+     Tipo: 100% Horizontal Stacked Bar Chart
+     Descrição: Peso (%) de vítimas leves, graves e fatais em cada ano
+     Variáveis: Ano, Gravidade, % das vítimas
 
-  2. Comparação de Vítimas 2023 a 2026
+  2. Quantas vítimas por ano e qual a gravidade?
      Arquivo: 14_comparacao_vitimas.html
-     Tipo: Grouped Bar Chart
-     Descrição: Comparação lado a lado das categorias de vítimas
-     Variáveis: Leve, Grave, Fatal, Total
+     Tipo: Stacked Bar Chart
+     Descrição: Vítimas por ano divididas em leves, graves e fatais, com o total no topo
+     Variáveis: Ano, Gravidade, Vítimas
 
-  3. Média de Vítimas por Tipo de Acidente
+  3. Quantas vítimas cada tipo de acidente causa, em média?
      Arquivo: 23_media_vitimas_tipo_acidente.html
-     Tipo: Horizontal Bar Chart
-     Descrição: Top 15 tipos de acidentes com maior número médio de vítimas
-     Variáveis: Tipo, Média
+     Tipo: Horizontal Stacked Bar Chart
+     Descrição: Média de vítimas por acidente nos 10 tipos com maior média (mínimo de 100 casos), decomposta em leves, graves e fatais
+     Variáveis: Tipo, Gravidade, Vítimas por acidente
 
-  4. Distribuição de Vítimas por Regional
+  4. A gravidade dos acidentes mudou de um ano para o outro?
+     Arquivo: 10_severidade_acidentes.html
+     Tipo: 100% Stacked Bar Chart
+     Descrição: Proporção (%) de acidentes sem vítima, com vítima e fatais em cada ano
+     Variáveis: Ano, Classificação, % dos acidentes
+
+  5. Quais regionais têm acidentes mais graves?
      Arquivo: 25_boxplot_vitimas_regional.html
-     Tipo: Box Plot
-     Descrição: Box plots comparando distribuição de vítimas por região
-     Variáveis: Regional, Vítimas
-
-  5. Análise de Percentis
-     Arquivo: 27_analise_percentis.html
-     Tipo: Line Chart
-     Descrição: Percentis (10, 25, 50, 75, 90, 95, 99) de vítimas
-     Variáveis: Percentil, Vítimas
+     Tipo: 100% Horizontal Stacked Bar Chart
+     Descrição: Classificação dos acidentes (%) em cada regional, ordenada pela parcela de acidentes fatais
+     Variáveis: Regional, Classificação, % dos acidentes
 
 ────────────────────────────────────────────────────────────────────────────────
-📊 SÉRIES TEMPORAIS (5 gráficos)
+📊 SÉRIES TEMPORAIS (6 gráficos)
 ────────────────────────────────────────────────────────────────────────────────
 
-  1. Série Temporal: Acidentes por Mês
+  1. Os acidentes por mês estão subindo ou caindo?
      Arquivo: 08_serie_temporal_acidentes.html
      Tipo: Line Chart
-     Descrição: Evolução mensal de acidentes ao longo de 2023 a 2026 (2026 até 15/12)
-     Variáveis: Data, Acidentes, Ano
+     Descrição: Acidentes por mês e classificação, de 2023 a 2026 (2026 até 15/12; último mês parcial marcado com círculo)
+     Variáveis: Mês, Classificação, Acidentes
 
-  2. Série Temporal: Total de Vítimas por Mês
+  2. Quantas vítimas por mês, e quão graves?
      Arquivo: 09_serie_temporal_vitimas.html
      Tipo: Line Chart
-     Descrição: Evolução mensal do total de vítimas
-     Variáveis: Data, Vítimas, Ano
+     Descrição: Vítimas por mês e gravidade (leve, grave, fatal); o registro de vítimas mudou em 2025
+     Variáveis: Mês, Gravidade, Vítimas
 
-  3. Acidentes por Dia da Semana
+  3. Quais dias da semana têm mais acidentes?
      Arquivo: 16_acidentes_dia_semana.html
-     Tipo: Grouped Bar Chart
-     Descrição: Comparação de frequência de acidentes por dia da semana
-     Variáveis: Dia, 2023, 2024, 2025, 2026
+     Tipo: Heatmap
+     Descrição: Acidentes por ano e dia da semana, com intensidade de cor proporcional ao volume
+     Variáveis: Ano, Dia da semana, Acidentes
 
-  4. Análise Sazonal: Acidentes vs Óbitos
+  4. Como os acidentes variam mês a mês?
      Arquivo: 22_analise_sazonal.html
-     Tipo: Bar + Line Chart
-     Descrição: Comparação mensal de acidentes e óbitos com duplo eixo Y
-     Variáveis: Mês, Acidentes, Óbitos
+     Tipo: Stacked Bar + Line Chart (duplo eixo)
+     Descrição: Acidentes por mês (barras empilhadas por classificação) e óbitos (linha, eixo à direita)
+     Variáveis: Mês, Classificação, Acidentes, Óbitos
 
-  5. Taxa de Variação Mensal
+  5. Os acidentes estão subindo ou caindo?
      Arquivo: 26_tendencia_variacao_mensal.html
      Tipo: Bar Chart
-     Descrição: Percentual de variação mensal de acidentes em relação ao ano anterior (2024 vs 2023, 2025 vs 2024, 2026 vs 2025; dezembro de 2026 omitido por ser parcial)
-     Variáveis: Período, Variação %
+     Descrição: Variação % do total de acidentes de cada mês em relação ao mesmo mês do ano anterior (mês parcial fora)
+     Variáveis: Mês, Variação %
+
+  6. Em que meses acontecem mais acidentes?
+     Arquivo: 27_analise_percentis.html
+     Tipo: Heatmap
+     Descrição: Acidentes por mês e ano, com valores anotados (sazonalidade; * mês parcial)
+     Variáveis: Ano, Mês, Acidentes
 
 ────────────────────────────────────────────────────────────────────────────────
 📊 ANÁLISE GEOGRÁFICA (6 gráficos)
 ────────────────────────────────────────────────────────────────────────────────
 
-  1. Top 15 Rodovias com Mais Acidentes
+  1. Quais rodovias concentram acidentes?
      Arquivo: 05_rodovias_mais_acidentes.html
-     Tipo: Horizontal Bar Chart
-     Descrição: Ranking das rodovias com maior volume de acidentes
-     Variáveis: Rodovia, Acidentes
+     Tipo: Heatmap
+     Descrição: As 12 rodovias com mais acidentes, em acidentes por ano
+     Variáveis: Rodovia, Ano, Acidentes
 
-  2. Acidentes por Regional
+  2. Quais regionais têm mais acidentes?
      Arquivo: 06_acidentes_por_regional.html
-     Tipo: Grouped Bar Chart
-     Descrição: Distribuição de acidentes entre regionais da DER
-     Variáveis: Regional, 2023, 2024, 2025, 2026
+     Tipo: Horizontal Stacked Bar Chart
+     Descrição: Acidentes por regional no período, divididos por classificação
+     Variáveis: Regional, Classificação, Acidentes
 
-  3. Distribuição de Acidentes por Quilometragem
-     Arquivo: 12_distribuicao_km.html
-     Tipo: Histogram
-     Descrição: Histograma da distribuição de acidentes ao longo dos km
-     Variáveis: KM, Frequência
-
-  4. Heatmap: Acidentes por Rodovia e Mês
+  3. Quais as 10 rodovias mais críticas e em que meses?
      Arquivo: 13_heatmap_rodovia_mes.html
      Tipo: Heatmap
-     Descrição: Mapa de calor mostrando padrões sazonais por rodovia
+     Descrição: Acidentes por rodovia e mês, somados no período, para as 10 rodovias com mais acidentes
      Variáveis: Rodovia, Mês, Acidentes
 
-  5. Densidade por Faixa de Quilometragem
-     Arquivo: 15_densidade_km.html
-     Tipo: Grouped Bar Chart
-     Descrição: Comparação de acidentes em faixas de km de 50 em 50
-     Variáveis: Faixa KM, 2023, 2024, 2025, 2026
-
-  6. Heatmap Regional
+  4. Onde se concentram acidentes e óbitos?
      Arquivo: 24_heatmap_regional.html
-     Tipo: Heatmap
-     Descrição: Mapa de calor de acidentes e vítimas por regional
-     Variáveis: Regional, Métrica, Valor
+     Tipo: Heatmap (2 painéis)
+     Descrição: Dois mapas de calor lado a lado, de acidentes e de óbitos, por regional e ano
+     Variáveis: Regional, Ano, Acidentes, Óbitos
 
-────────────────────────────────────────────────────────────────────────────────
-📊 PADRÕES E CORRELAÇÕES (5 gráficos)
-────────────────────────────────────────────────────────────────────────────────
+  5. Em que trechos (km) das rodovias há mais acidentes?
+     Arquivo: 12_distribuicao_km.html
+     Tipo: Bar Chart
+     Descrição: Acidentes por faixa de 100 km, com o percentual do total
+     Variáveis: Faixa de km, Acidentes
 
-  1. Scatter Plot: KM vs Vítimas
-     Arquivo: 17_scatter_km_vitimas.html
-     Tipo: Scatter Plot
-     Descrição: Relação entre quilometragem e número de vítimas
-     Variáveis: KM, Vítimas, Rodovia
-
-  2. Tipos de Acidentes por Categoria de Gravidade
-     Arquivo: 18_tipos_acidentes_gravidade.html
+  6. Em quais trechos (km) se concentram os acidentes?
+     Arquivo: 15_densidade_km.html
      Tipo: Stacked Bar Chart
-     Descrição: Distribuição de gravidade dentro de cada tipo de acidente
-     Variáveis: Tipo, Gravidade, Quantidade
+     Descrição: Acidentes por faixa de 50 km, divididos por classificação
+     Variáveis: Faixa de km, Classificação, Acidentes
 
-  3. Matriz de Correlação
+────────────────────────────────────────────────────────────────────────────────
+📊 PADRÕES E RELAÇÕES (4 gráficos)
+────────────────────────────────────────────────────────────────────────────────
+
+  1. Em que dia da semana e mês há mais acidentes?
      Arquivo: 19_matriz_correlacao.html
      Tipo: Heatmap
-     Descrição: Correlações estatísticas entre variáveis numéricas
-     Variáveis: Variável1, Variável2, Correlação
+     Descrição: Acidentes por dia da semana e mês, somados no período
+     Variáveis: Dia da semana, Mês, Acidentes
 
-  4. Tipos de Ocorrências (Top 12)
-     Arquivo: 07_tipos_ocorrencias.html
-     Tipo: Grouped Bar Chart
-     Descrição: Tipos de ocorrências registradas nos acidentes
-     Variáveis: Ocorrência, 2023, 2024, 2025, 2026
+  2. Em quais trechos o acidente é mais grave?
+     Arquivo: 17_scatter_km_vitimas.html
+     Tipo: Bar Chart
+     Descrição: % de acidentes fatais por faixa de 50 km (faixas com 300 ou mais acidentes), com a média como referência
+     Variáveis: Faixa de km, % fatais
 
-  5. Matriz: Rodovia x Tipo de Acidente
+  3. Quais tipos de acidente pesam mais e matam mais?
+     Arquivo: 18_tipos_acidentes_gravidade.html
+     Tipo: Horizontal Stacked Bar Chart (2 painéis)
+     Descrição: Os 8 tipos mais frequentes: acidentes por classificação e % de fatais, em dois painéis
+     Variáveis: Tipo, Classificação, Acidentes, % fatais
+
+  4. Que tipo de acidente predomina em cada rodovia?
      Arquivo: 28_matriz_rodovia_tipo.html
      Tipo: Heatmap
-     Descrição: Frequência de tipos de acidentes em principais rodovias
-     Variáveis: Rodovia, Tipo, Frequência
+     Descrição: Acidentes por tipo (8 mais frequentes) e rodovia (8 com mais acidentes)
+     Variáveis: Tipo, Rodovia, Acidentes
 
 ────────────────────────────────────────────────────────────────────────────────
-📊 ANÁLISE DE RISCO (3 gráficos)
+📊 ANÁLISE DE RISCO (2 gráficos)
 ────────────────────────────────────────────────────────────────────────────────
 
-  1. Top 20 Rodovias Mais Perigosas
+  1. Quais as 12 rodovias mais perigosas?
      Arquivo: 20_top_rodovias_perigosas.html
-     Tipo: Horizontal Bar Chart
-     Descrição: Ranking por índice composto de periculosidade
-     Variáveis: Rodovia, Índice, Vítimas
+     Tipo: Horizontal Stacked Bar Chart
+     Descrição: Índice de periculosidade (acidentes + 5 x graves + 20 x fatais) das 12 rodovias de maior índice, por classificação
+     Variáveis: Rodovia, Classificação, Índice
 
-  2. Taxa de Mortalidade por Rodovia
+  2. Em quais rodovias o acidente mais mata?
      Arquivo: 21_taxa_mortalidade_rodovia.html
      Tipo: Horizontal Bar Chart
-     Descrição: Percentage de óbitos em relação ao total de acidentes
-     Variáveis: Rodovia, Taxa %, Total
-
-  3. Acidentes por Sentido da Via
-     Arquivo: 11_acidentes_por_sentido.html
-     Tipo: Pie Chart
-     Descrição: Comparação entre crescente e decrescente
-     Variáveis: Sentido, Percentual
+     Descrição: Óbitos por 100 acidentes nas 12 rodovias de maior taxa (mínimo de 100 acidentes)
+     Variáveis: Rodovia, Óbitos por 100 acidentes

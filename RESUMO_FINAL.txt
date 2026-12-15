@@ -40,23 +40,25 @@ Para acessar a análise completa, você tem 4 opções:
 
 ✨ 29 GRÁFICOS INTERATIVOS:
 
-  📈 Visão Geral (5 gráficos)
-     • Total de acidentes por ano
-     • Vítimas por tipo de gravidade
+  📈 Visão Geral (6 gráficos)
+     • Acidentes e vítimas por ano
      • Tipos de acidentes mais frequentes
-     • Resumo estatístico
+     • Gravidade dos acidentes por ano
+     • Acidentes por sentido da via
+     • Resumo por ano: acidentes e vítimas
 
   👥 Análise de Vítimas (5 gráficos)
-     • Severidade dos acidentes
-     • Comparação de vítimas
+     • Gravidade das vítimas por ano
+     • Gravidade dos acidentes por ano e por regional
+     • Vítimas por ano e gravidade
      • Média de vítimas por tipo
-     • Distribuição regional
 
-  ⏱️ Séries Temporais (5 gráficos)
-     • Evolução mensal de acidentes
-     • Padrões sazonais
-     • Variação por dia da semana
-     • Tendências de mudança
+  ⏱️ Séries Temporais (6 gráficos)
+     • Evolução mensal de acidentes e de vítimas
+     • Acidentes e óbitos mês a mês
+     • Acidentes por dia da semana
+     • Variação frente ao mesmo mês do ano anterior
+     • Acidentes por mês e ano (sazonalidade)
 
   🗺️ Análise Geográfica (6 gráficos)
      • Rodovias com mais acidentes
@@ -64,16 +66,15 @@ Para acessar a análise completa, você tem 4 opções:
      • Padrões por quilometragem
      • Heatmaps regionais
 
-  🔍 Padrões e Correlações (5 gráficos)
-     • Scatter plots de relações
-     • Matriz de correlação
-     • Distribuição por tipo
-     • Padrões combinados
+  🔍 Padrões e Relações (4 gráficos)
+     • Acidentes por dia da semana e mês
+     • % de acidentes fatais por faixa de km
+     • Tipos de acidente: peso e % de fatais
+     • Tipo de acidente predominante por rodovia
 
-  ⚠️ Análise de Risco (3 gráficos)
-     • Rodovias mais perigosas
-     • Taxa de mortalidade
-     • Índice de periculosidade
+  ⚠️ Análise de Risco (2 gráficos)
+     • 12 rodovias mais perigosas (índice de periculosidade)
+     • Rodovias com maior mortalidade (óbitos por 100 acidentes)
 
 
 💾 DADOS E DOCUMENTOS GERADOS
@@ -222,8 +223,8 @@ Quando você abrir index.html, verá 6 ABAS:
     └─ Ideal para começar
 
 2️⃣  👥 ANÁLISE DE VÍTIMAS
-    └─ Foco em gravidade e distribuição de vítimas
-    └─ 6 gráficos especializados
+    └─ Foco em gravidade de vítimas e acidentes
+    └─ 5 gráficos especializados
 
 3️⃣  ⏱️ SÉRIES TEMPORAIS
     └─ Evolução ao longo do tempo
@@ -231,16 +232,16 @@ Quando você abrir index.html, verá 6 ABAS:
 
 4️⃣  🗺️ ANÁLISE GEOGRÁFICA
     └─ Rodovias e regiões
-    └─ Heatmaps e distribuição espacial
+    └─ Mapas de calor e distribuição por km
 
-5️⃣  🔍 PADRÕES & CORRELAÇÕES
-    └─ Relações entre variáveis
-    └─ Matriz de correlação e scatter plots
+5️⃣  🔍 PADRÕES & RELAÇÕES
+    └─ Dia da semana, mês, trecho e tipo de acidente
+    └─ Mapas de calor e % de acidentes fatais
 
 6️⃣  ⚠️ ANÁLISE DE RISCO
     └─ Rodovias mais perigosas
-    └─ Taxa de mortalidade
-    └─ Índices de periculosidade
+    └─ Mortalidade (óbitos por 100 acidentes)
+    └─ Índice de periculosidade
 
 
 📱 COMPATIBILIDADE
@@ -276,7 +277,7 @@ REQUISITOS:
 
 3. ANALISTAS/TÉCNICOS?
    ⟹ Use RELATORIO_DETALHADO.txt
-   ⟹ Explore Padrões, Correlações e Séries Temporais
+   ⟹ Explore Padrões, Relações e Séries Temporais
 
 4. PERFORMANCE?
    ⟹ Se lento, feche abas desnecessárias
