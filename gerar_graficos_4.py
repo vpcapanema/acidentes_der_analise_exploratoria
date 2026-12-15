@@ -1,16 +1,20 @@
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 from comum_graficos import (carregar, rotulo_anos, salvar_grafico_acessivel,
-                            COR_TOTAL, COR_NEUTRA)
+                            COR_TOTAL, COR_LEVE, COR_GRAVE, COR_FATAL,
+                            COR_CLASSE)
 
 # Dados e anos vêm de comum_graficos (ANOS calculado do CSV; nenhum ano fixo)
-df, ANOS, COR_ANO = carregar()
+df, ANOS, _ = carregar()
 ROT = rotulo_anos(ANOS)
-DASHES = ['solid', 'dash', 'dot', 'dashdot', 'longdash']
+CLASSES = list(COR_CLASSE)  # sem vítima · com vítima · fatal
 
-# Escalas de um matiz só (azul-petróleo do total), sem cores de gravidade
-ESCALA_SEQ = [[0, '#dfe7ee'], [1, COR_TOTAL]]
+# Correlação (divergente): neutro, sem cores de gravidade
 ESCALA_DIV = [[0, '#7a8691'], [0.5, '#ffffff'], [1, COR_TOTAL]]
+
+# Ocorrencia vem com caixa variável no CSV: normaliza para as chaves de COR_CLASSE
+_MAPA = {c.lower(): c for c in CLASSES}
+df['Ocorrencia'] = df['Ocorrencia'].astype(str).str.strip().str.lower().map(_MAPA)
 
 print("Gerando gráficos de análise de padrões...")
 
@@ -38,21 +42,14 @@ salvar_grafico_acessivel(fig19, '19_matriz_correlacao.html', 'Matriz de Correla�
 print("✓ Gráfico 19 salvo")
 
 # ===== GRÁFICO 20: TOP 20 RODOVIAS MAIS PERIGOSAS (ÍNDICE COMPOSTO) =====
-rodovia_stats = df.groupby('Rodovia').agg({
-    'Evento': 'count',
-    'Fatal': 'sum',
-    'Grave': 'sum',
-    'Total de Vítimas': 'sum'
-}).rename(columns={'Evento': 'Total_Acidentes'})
+# Índice por sinistro = 1 + 5*graves + 20*fatais; somado por rodovia e
+# decomposto pela classificação do sinistro (a soma é o índice composto).
+df['Indice'] = 1 + 5 * df['Grave'].fillna(0) + 20 * df['Fatal'].fillna(0)
+ind = df.pivot_table(index='Rodovia', columns='Ocorrencia', values='Indice',
+                     aggfunc='sum', fill_value=0).reindex(columns=CLASSES, fill_value=0)
+ind['Total'] = ind.sum(axis=1)
+top_perigosas = ind.nlargest(20, 'Total')
 
-# Índice composto: acidentes + 5*graves + 20*fatais
-rodovia_stats['Indice_Periculosidade'] = (
-    rodovia_stats['Total_Acidentes'] * 1 +
-    rodovia_stats['Grave'] * 5 +
-    rodovia_stats['Fatal'] * 20
-)
-
-top_perigosas = rodovia_stats.nlargest(20, 'Indice_Periculosidade')
 
 def formatar_rodovia(r):
     try:
@@ -60,30 +57,30 @@ def formatar_rodovia(r):
     except Exception:
         return f"SP-{r}"
 
+
 top_perigosas_labels = [formatar_rodovia(r) for r in top_perigosas.index]
 
 fig20 = go.Figure()
-fig20.add_trace(go.Bar(
-    x=top_perigosas['Indice_Periculosidade'],
-    y=top_perigosas_labels,
-    orientation='h',
-    marker=dict(
-        color=top_perigosas['Total de Vítimas'],
-        colorscale=ESCALA_SEQ,
-        showscale=True,
-        colorbar=dict(title="Total de<br>Vítimas")
-    ),
-    text=[f"{int(v)}" for v in top_perigosas['Indice_Periculosidade']],
-    textposition='outside'
-))
+for c in CLASSES:
+    fig20.add_trace(go.Bar(
+        x=top_perigosas[c], y=top_perigosas_labels, orientation='h',
+        name=c, marker_color=COR_CLASSE[c],
+        hovertemplate='%{y}<br>' + c + ': %{x:,.0f}<extra></extra>'))
+fig20.add_trace(go.Scatter(
+    x=top_perigosas['Total'], y=top_perigosas_labels, mode='text',
+    text=[f"{int(v)}" for v in top_perigosas['Total']], textposition='middle right',
+    showlegend=False, hoverinfo='skip'))
 fig20.update_layout(
-    title=f'<b>Top 20 Rodovias Mais Perigosas (Índice Composto) - {ROT}</b>',
-    xaxis_title='Índice de Periculosidade',
+    title=f'<b>Top 20 Rodovias Mais Perigosas (Índice Composto por Classificação) - {ROT}</b>',
+    xaxis_title='Índice de Periculosidade (acidentes + 5×graves + 20×fatais)',
     yaxis_title='Rodovia',
+    barmode='stack',
     template='plotly_white',
     font=dict(size=10),
+    legend=dict(title='Classificação do acidente', orientation='h', y=-0.12),
     height=700
 )
+fig20.update_xaxes(range=[0, top_perigosas['Total'].max() * 1.1])
 fig20.update_yaxes(autorange='reversed')
 salvar_grafico_acessivel(fig20, '20_top_rodovias_perigosas.html', 'Rodovias Mais Perigosas')
 print("✓ Gráfico 20 salvo")
@@ -105,12 +102,11 @@ fig21.add_trace(go.Bar(
     x=top_taxa['Taxa_Mortalidade'],
     y=top_taxa_labels,
     orientation='h',
-    marker=dict(
-        color=top_taxa['Total'],
-        colorscale=ESCALA_SEQ,
-        showscale=True,
-        colorbar=dict(title="Total de<br>Acidentes")
-    ),
+    name='Taxa de mortalidade (vítimas fatais por 100 acidentes)',
+    marker_color=COR_FATAL,
+    customdata=top_taxa[['Fatal', 'Total']].values,
+    hovertemplate='%{y}<br>Taxa: %{x:.2f}%<br>Óbitos: %{customdata[0]:,.0f}'
+                  '<br>Acidentes: %{customdata[1]:,.0f}<extra></extra>',
     text=[f"{v:.2f}%" for v in top_taxa['Taxa_Mortalidade']],
     textposition='outside'
 ))
@@ -120,78 +116,90 @@ fig21.update_layout(
     yaxis_title='Rodovia',
     template='plotly_white',
     font=dict(size=10),
+    showlegend=False,
     height=700
 )
 fig21.update_yaxes(autorange='reversed')
-salvar_grafico_acessivel(fig21, '21_taxa_mortalidade_rodovia.html', 'Taxa de Mortalidade por Rodovia')
+salvar_grafico_acessivel(
+    fig21,
+    '21_taxa_mortalidade_rodovia.html',
+    'Taxa de Mortalidade por Rodovia')
 print("✓ Gráfico 21 salvo")
 
-# ===== GRÁFICO 22: ANÁLISE SAZONAL =====
+# ===== GRÁFICO 22: ANÁLISE SAZONAL (LINHA DO TEMPO MÊS A MÊS) =====
 df['Mes'] = df['Data Abertura'].dt.month
-meses_pt = {1:'Janeiro', 2:'Fevereiro', 3:'Março', 4:'Abril', 5:'Maio', 6:'Junho',
-            7:'Julho', 8:'Agosto', 9:'Setembro', 10:'Outubro', 11:'Novembro', 12:'Dezembro'}
-df['Mes_Nome'] = df['Mes'].map(meses_pt)
-ordem_meses = list(meses_pt.values())
-
-sazonal = {}
-for ano in ANOS:
-    s = df[df['Ano'] == ano].groupby('Mes_Nome').agg({'Evento': 'count', 'Fatal': 'sum'})
-    sazonal[ano] = s.reindex([m for m in ordem_meses if m in s.index])
+mensal = (df.groupby(['Ano', 'Mes', 'Ocorrencia']).size().unstack('Ocorrencia')
+          .reindex(columns=CLASSES, fill_value=0).fillna(0))
+obitos = df.groupby(['Ano', 'Mes'])['Fatal'].sum().reindex(mensal.index).fillna(0)
+datas = [f"{int(a)}-{int(m):02d}-01" for a, m in mensal.index]
 
 fig22 = make_subplots(specs=[[{"secondary_y": True}]])
-for ano in ANOS:
+for c in CLASSES:
     fig22.add_trace(
-        go.Bar(x=sazonal[ano].index, y=sazonal[ano]['Evento'], name=f'Acidentes {ano}',
-               marker_color=COR_ANO[ano], opacity=0.85),
+        go.Bar(x=datas, y=mensal[c], name=c, marker_color=COR_CLASSE[c]),
         secondary_y=False
     )
-for k, ano in enumerate(ANOS):
-    fig22.add_trace(
-        go.Scatter(x=sazonal[ano].index, y=sazonal[ano]['Fatal'], name=f'Óbitos {ano}',
-                   mode='lines+markers',
-                   line=dict(color=COR_ANO[ano], width=3, dash=DASHES[k % len(DASHES)])),
-        secondary_y=True
-    )
+fig22.add_trace(
+    go.Scatter(x=datas, y=obitos, name='Óbitos (vítimas fatais, eixo direito)',
+               mode='lines+markers', line=dict(color=COR_FATAL, width=2, dash='dot'),
+               marker=dict(size=5, color=COR_FATAL, line=dict(color='#ffffff', width=1))),
+    secondary_y=True
+)
+ult = df['Data Abertura'].max()
+if ult.is_month_end is False:
+    fig22.add_annotation(
+        x=datas[-1], y=1.0, yref='paper', text=f"Parcial: até {ult:%d/%m/%Y}",
+        showarrow=False, yanchor='bottom', xanchor='right', font=dict(size=10, color='#555'))
 
 fig22.update_layout(
-    title=f'<b>Análise Sazonal: Acidentes vs Óbitos ({ROT})</b>',
+    title=f'<b>Análise Sazonal: Acidentes por Classificação e Óbitos, mês a mês ({ROT})</b>',
     hovermode='x unified',
     template='plotly_white',
     font=dict(size=11),
     height=700,
-    barmode='group',
-    xaxis=dict(type='category', tickangle=-45),
-    legend=dict(orientation='h', yanchor='top', y=-0.25, xanchor='center', x=0.5, itemwidth=60),
+    barmode='stack',
+    xaxis=dict(type='date', tickformat='%b/%Y', dtick='M3', tickangle=-45),
+    legend=dict(orientation='h', yanchor='top', y=-0.25, xanchor='center', x=0.5),
     margin=dict(b=150)
 )
 fig22.update_yaxes(title_text='Quantidade de Acidentes', secondary_y=False)
-fig22.update_yaxes(title_text='Quantidade de Óbitos', secondary_y=True)
+fig22.update_yaxes(title_text='Quantidade de Óbitos', secondary_y=True, rangemode='tozero')
 salvar_grafico_acessivel(fig22, '22_analise_sazonal.html', 'Análise Sazonal')
 print("✓ Gráfico 22 salvo")
 
 # ===== GRÁFICO 23: MÉDIA DE VÍTIMAS POR ACIDENTE, POR TIPO =====
+# Média de vítimas por acidente decomposta em leves / graves / fatais
+# (a soma das três é a média total de vítimas do tipo).
 fig23 = make_subplots(
     rows=1, cols=len(ANOS),
     subplot_titles=[str(a) for a in ANOS],
     specs=[[{'type': 'bar'}] * len(ANOS)]
 )
+SEV = [('Leve', 'Vítimas leves', COR_LEVE), ('Grave', 'Vítimas graves', COR_GRAVE),
+       ('Fatal', 'Vítimas fatais', COR_FATAL)]
 for k, ano in enumerate(ANOS, start=1):
-    media = df[df['Ano'] == ano].groupby('Tipo Acidente')['Total de Vítimas'].mean().nlargest(15)
-    fig23.add_trace(
-        go.Bar(x=media.values, y=media.index, orientation='h',
-               marker_color=COR_ANO[ano], name=str(ano)),
-        row=1, col=k
-    )
+    g = df[df['Ano'] == ano].groupby('Tipo Acidente')[
+        ['Leve', 'Grave', 'Fatal', 'Total de Vítimas']].mean()
+    g = g.nlargest(15, 'Total de Vítimas')
+    for col, nome, cor in SEV:
+        fig23.add_trace(
+            go.Bar(x=g[col], y=g.index, orientation='h', marker_color=cor,
+                   name=nome, legendgroup=col, showlegend=(k == 1),
+                   hovertemplate='%{y}<br>' + nome + ': %{x:.3f}<extra>' + str(ano) + '</extra>'),
+            row=1, col=k
+        )
     fig23.update_xaxes(title_text='Média de Vítimas', row=1, col=k)
     fig23.update_yaxes(autorange='reversed', row=1, col=k)
 fig23.update_layout(
     title_text=f'<b>Média de Vítimas por Tipo de Acidente (Top 15) - {ROT}</b>',
-    height=600,
-    showlegend=False,
+    height=650,
+    barmode='stack',
+    legend=dict(orientation='h', y=-0.12),
     template='plotly_white',
     font=dict(size=10)
 )
-salvar_grafico_acessivel(fig23, '23_media_vitimas_tipo_acidente.html', 'Média de Vítimas por Tipo de Acidente')
+salvar_grafico_acessivel(fig23, '23_media_vitimas_tipo_acidente.html',
+                         'Média de Vítimas por Tipo de Acidente')
 print("✓ Gráfico 23 salvo")
 
 print("\n✓ 5 gráficos de padrões e correlações gerados com sucesso!")

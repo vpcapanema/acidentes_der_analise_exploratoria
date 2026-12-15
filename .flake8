@@ -1,0 +1,4 @@
+[flake8]
+# Mesmo limite do Pylint (100); os scripts de análise têm strings longas (HTML/títulos)
+max-line-length = 100
+exclude = .git,__pycache__,.venv

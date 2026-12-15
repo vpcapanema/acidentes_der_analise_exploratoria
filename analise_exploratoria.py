@@ -6,7 +6,8 @@ warnings.filterwarnings('ignore')
 # Os anos são lidos da própria base, sem lista fixa.
 print("Carregando dados...")
 df_total = pd.read_csv('dados_completos.csv', low_memory=False)
-df_total['Data Abertura'] = pd.to_datetime(df_total['Data Abertura'], format='mixed', errors='coerce')
+df_total['Data Abertura'] = pd.to_datetime(
+    df_total['Data Abertura'], format='mixed', errors='coerce')
 anos = sorted(df_total['Ano'].dropna().astype(int).unique())
 
 # Obter informações gerais

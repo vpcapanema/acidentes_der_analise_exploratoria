@@ -11,7 +11,8 @@ N_REGISTROS = f"{len(_dados):,}".replace(",", ".")
 
 figures = [
     (1, r"figuras/fig01_index.png", "Página inicial do dashboard (index.html)"),
-    (2, r"figuras/fig02_total_acidentes_ano.png", f"Total de acidentes por ano ({ANO_INI}–{ANO_FIM})"),
+    (2, r"figuras/fig02_total_acidentes_ano.png",
+     f"Total de acidentes por ano ({ANO_INI}–{ANO_FIM})"),
     (3, r"figuras/fig03_vitimas_gravidade.png", "Distribuição de vítimas por gravidade"),
     (4, r"figuras/fig04_rodovias_acidentes.png", "Top rodovias com mais acidentes"),
     (5, r"figuras/fig05_heatmap_rodovia_mes.png", "Heatmap rodovia × mês"),

@@ -38,7 +38,7 @@ graficos = {
             "variaveis": ["Métrica", "2023", "2024", "2025", "2026"]
         }
     },
-    
+
     "ANÁLISE DE VÍTIMAS": {
         "10_severidade_acidentes.html": {
             "titulo": "Distribuição do Índice de Severidade",
@@ -71,7 +71,7 @@ graficos = {
             "variaveis": ["Percentil", "Vítimas"]
         }
     },
-    
+
     "SÉRIES TEMPORAIS": {
         "08_serie_temporal_acidentes.html": {
             "titulo": "Série Temporal: Acidentes por Mês",
@@ -99,12 +99,14 @@ graficos = {
         },
         "26_tendencia_variacao_mensal.html": {
             "titulo": "Taxa de Variação Mensal",
-            "descricao": "Percentual de variação mensal de acidentes em relação ao ano anterior (2024 vs 2023, 2025 vs 2024, 2026 vs 2025; dezembro de 2026 omitido por ser parcial)",
+            "descricao": ("Percentual de variação mensal de acidentes em relação ao ano anterior "
+                          "(2024 vs 2023, 2025 vs 2024, 2026 vs 2025; "
+                          "dezembro de 2026 omitido por ser parcial)"),
             "tipo": "Bar Chart",
             "variaveis": ["Período", "Variação %"]
         }
     },
-    
+
     "ANÁLISE GEOGRÁFICA": {
         "05_rodovias_mais_acidentes.html": {
             "titulo": "Top 15 Rodovias com Mais Acidentes",
@@ -143,7 +145,7 @@ graficos = {
             "variaveis": ["Regional", "Métrica", "Valor"]
         }
     },
-    
+
     "PADRÕES E CORRELAÇÕES": {
         "17_scatter_km_vitimas.html": {
             "titulo": "Scatter Plot: KM vs Vítimas",
@@ -176,7 +178,7 @@ graficos = {
             "variaveis": ["Rodovia", "Tipo", "Frequência"]
         }
     },
-    
+
     "ANÁLISE DE RISCO": {
         "20_top_rodovias_perigosas.html": {
             "titulo": "Top 20 Rodovias Mais Perigosas",
@@ -203,17 +205,17 @@ graficos = {
 total_graficos = sum(len(v) for v in graficos.values())
 categorias = list(graficos.keys())
 
-print(f"\n{'='*80}")
-print(f"ÍNDICE COMPLETO DE GRÁFICOS - ANÁLISE ACIDENTES DER")
-print(f"{'='*80}\n")
+print(f"\n{'=' * 80}")
+print("ÍNDICE COMPLETO DE GRÁFICOS - ANÁLISE ACIDENTES DER")
+print(f"{'=' * 80}\n")
 
 print(f"TOTAL: {total_graficos} Gráficos em {len(categorias)} Categorias\n")
 
 for categoria, items in graficos.items():
-    print(f"\n{'─'*80}")
+    print(f"\n{'─' * 80}")
     print(f"📊 {categoria} ({len(items)} gráficos)")
-    print(f"{'─'*80}")
-    
+    print(f"{'─' * 80}")
+
     for idx, (arquivo, info) in enumerate(items.items(), 1):
         print(f"\n  {idx}. {info['titulo']}")
         print(f"     Arquivo: {arquivo}")
@@ -221,21 +223,21 @@ for categoria, items in graficos.items():
         print(f"     Descrição: {info['descricao']}")
         print(f"     Variáveis: {', '.join(info['variaveis'])}")
 
-print(f"\n{'='*80}")
+print(f"\n{'=' * 80}")
 print("Documentação gerada a partir de dados_completos.csv (2023-2026)")
-print(f"{'='*80}\n")
+print(f"{'=' * 80}\n")
 
 # Salvar como arquivo de referência
 with open('INDICE_GRAFICOS.txt', 'w', encoding='utf-8') as f:
-    f.write(f"ÍNDICE COMPLETO DE GRÁFICOS - ANÁLISE ACIDENTES DER\n")
-    f.write(f"{'='*80}\n\n")
+    f.write("ÍNDICE COMPLETO DE GRÁFICOS - ANÁLISE ACIDENTES DER\n")
+    f.write(f"{'=' * 80}\n\n")
     f.write(f"TOTAL: {total_graficos} Gráficos em {len(categorias)} Categorias\n\n")
-    
+
     for categoria, items in graficos.items():
-        f.write(f"\n{'─'*80}\n")
+        f.write(f"\n{'─' * 80}\n")
         f.write(f"📊 {categoria} ({len(items)} gráficos)\n")
-        f.write(f"{'─'*80}\n")
-        
+        f.write(f"{'─' * 80}\n")
+
         for idx, (arquivo, info) in enumerate(items.items(), 1):
             f.write(f"\n  {idx}. {info['titulo']}\n")
             f.write(f"     Arquivo: {arquivo}\n")

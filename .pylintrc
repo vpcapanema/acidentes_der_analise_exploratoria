@@ -1,0 +1,12 @@
+[MASTER]
+# Scripts de análise exploratória (execução linear, não biblioteca)
+
+[FORMAT]
+max-line-length=100
+
+[MESSAGES CONTROL]
+# C0103 nomes de variáveis de script · C0114/C0116 docstrings de scripts de uso único
+# R1735 dict() é o estilo do Plotly · R0914/R0915 scripts lineares têm muitas variáveis
+# W0621/W0640 variáveis de laço reutilizadas em scripts lineares · W0718 captura ampla em I/O
+# C0325/C0321/C1802/C0411 estilo
+disable=C0103,C0114,C0116,R1735,R0914,R0915,R0912,R0913,R0917,W0621,W0640,W0718,C0325,C0321,C1802,C0411

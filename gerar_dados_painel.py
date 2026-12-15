@@ -126,7 +126,8 @@ def atribuir_subtrechos(ev):
     for f in feats:
         p = f["properties"]
         c = f["geometry"]["coordinates"]
-        pts = np.asarray(c if f["geometry"]["type"] == "LineString" else [q for l in c for q in l])
+        partes = c if f["geometry"]["type"] == "LineString" else [q for seg_l in c for q in seg_l]
+        pts = np.asarray(partes)
         por_rod.setdefault(norm_rodovia(p["rod"]), []).append(
             (p["i"], p["kmi"], p["kmf"], p["tipo"] == "Eixo", pts))
     seg = np.full(len(ev), -1)
@@ -142,7 +143,8 @@ def atribuir_subtrechos(ev):
         if not dentro:
             continue
         if len(dentro) > 1 and not pd.isna(lat):
-            dentro.sort(key=lambda c: (np.min((c[4][:, 0] - lon) ** 2 + (c[4][:, 1] - lat) ** 2), not c[3]))
+            dentro.sort(key=lambda c: (
+                np.min((c[4][:, 0] - lon) ** 2 + (c[4][:, 1] - lat) ** 2), not c[3]))
         seg[i] = dentro[0][0]
     ev["seg"] = seg
     print(f"sinistros ligados a subtrechos da malha: {(seg >= 0).mean():.1%}")
@@ -205,7 +207,9 @@ def main():
     dic["grav"], grav = codificar(vit.Gravidade, ["Vítima Leve", "Vítima Grave", "Vítima Fatal"])
     dic["tveic"], tveic = codificar(vit.Tipo_Veiculo.fillna("Não informado"))
     dic["tvit"], tvit = codificar(vit["TIPO DE VÍTIMA"].fillna("Não informado"))
-    tri = lambda s: s.map({1.0: 1, 0.0: 0}).fillna(2).astype(int).tolist()  # 1 sim, 0 não, 2 s/ info
+
+    def tri(s): return s.map({1.0: 1, 0.0: 0}).fillna(
+        2).astype(int).tolist()  # 1 sim, 0 não, 2 s/ info
     dados_vit = {"ev": vit.ev.astype(int).tolist(), "grav": grav, "tveic": tveic, "tvit": tvit,
                  "cinto": tri(vit.UsavaCinto), "capacete": tri(vit.UsavaCapacete),
                  "sexo": vit.AuxSexoId.map({1.0: 1, 2.0: 2}).fillna(0).astype(int).tolist()}

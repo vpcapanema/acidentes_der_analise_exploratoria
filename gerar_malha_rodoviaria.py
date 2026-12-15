@@ -20,11 +20,16 @@ import shapefile
 from pyproj import CRS, Transformer
 
 RAIZ = Path(__file__).resolve().parent
-SHP_PADRAO = RAIZ.parent / "malha_rodovias_municipais_sp" / "docs" / "Sistema Rodoviário Estadual" / "MALHA_RODOVIARIA.shp"
+SHP_PADRAO = RAIZ.parent / "malha_rodovias_municipais_sp" / \
+    "docs" / "Sistema Rodoviário Estadual" / "MALHA_RODOVIARIA.shp"
 SAIDA = RAIZ / "dados" / "painel" / "malha_rodoviaria.geojson"
 TOLERANCIA = 0.00014  # graus (~15 m)
 
-PISTA = {"DUP": "Duplicada", "PAV": "Pavimentada (simples)", "PLAN": "Em obras / planejada", "IMP": "Implantada (não pavimentada)"}
+PISTA = {
+    "DUP": "Duplicada",
+    "PAV": "Pavimentada (simples)",
+    "PLAN": "Em obras / planejada",
+    "IMP": "Implantada (não pavimentada)"}
 
 
 def simplificar(pts, tol):
@@ -55,10 +60,10 @@ def main():
     crs = CRS.from_wkt(shp.with_suffix(".prj").read_text(encoding="utf-8"))
     tr = Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
     feicoes = []
-    for i, (forma, reg) in enumerate(zip(leitor.shapes(), leitor.records())):
+    for forma, reg in zip(leitor.shapes(), leitor.records()):
         r = reg.as_dict()
         pts = np.asarray(forma.points, float)
-        if not len(pts):
+        if len(pts) == 0:
             continue
         lon, lat = tr.transform(pts[:, 0], pts[:, 1])
         ll = np.column_stack([lon, lat])
@@ -76,11 +81,14 @@ def main():
             "geometry": {"type": "MultiLineString", "coordinates": linhas} if len(linhas) > 1
             else {"type": "LineString", "coordinates": linhas[0]},
             "properties": {
-                "i": len(feicoes), "id": r["Subtrecho"], "rod": r["Rodovia"], "kmi": kmi, "kmf": kmf,
+                "i": len(feicoes), "id": r["Subtrecho"], "rod": r["Rodovia"],
+                "kmi": kmi, "kmf": kmf,
                 "ext": round(float(r["Extensao"] or (kmf - kmi)), 2), "tipo": r["TipoRodovi"],
-                "adm": r["Administra"], "cons": r["Conservado"], "pista": PISTA.get(r["TipoPista"], r["TipoPista"]),
+                "adm": r["Administra"], "cons": r["Conservado"],
+                "pista": PISTA.get(r["TipoPista"], r["TipoPista"]),
                 "jur": r["Jurisdicao"], "denom": r["Denominaca"], "mun": r["Municipio"],
-                "dr": f'{r["CodRegiona"]} {r["SedeRegion"]}'.strip(), "urb": r["PerimetroU"] == "Sim",
+                "dr": f'{r["CodRegiona"]} {r["SedeRegion"]}'.strip(),
+                "urb": r["PerimetroU"] == "Sim",
                 "ini": r["DescricaoI"], "fim": r["DescricaoF"],
             },
         })
