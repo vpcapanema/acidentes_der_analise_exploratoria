@@ -155,10 +155,32 @@
     sincronizarControles();
     desenharChips();
     desenharKpis();
+    desenharPeriodos();
     desenharMapa();
     desenharGraficos();
     Tabela.recarregar();
   }, 30);
+
+  /** período (data inicial a final) dos sinistros que atendem aos filtros, no título de cada gráfico */
+  function desenharPeriodos() {
+    let tMin = Infinity, tMax = -Infinity;
+    for (let i = 0; i < N; i++) {
+      if (falhas[i]) continue;
+      const t = D.ev.t[i]; if (t < tMin) tMin = t; if (t > tMax) tMax = t;
+    }
+    const txt = tMin === Infinity ? 'sem sinistros no filtro atual' : `${dataTxt(tMin)} a ${dataTxt(tMax)}`;
+    for (const sp of document.querySelectorAll('.pn-periodo')) sp.textContent = txt;
+  }
+  function prepararPeriodos() {
+    for (const corpo of document.querySelectorAll('.pn-card__corpo')) {
+      if (!corpo.querySelector('.pn-grafico')) continue;
+      const rot = corpo.previousElementSibling;
+      if (!rot || !rot.classList.contains('pn-card__rotulo') || rot.querySelector('.pn-periodo')) continue;
+      const sp = document.createElement('span'); sp.className = 'pn-periodo';
+      const extra = rot.querySelector('.pn-card__extra');
+      extra ? rot.insertBefore(sp, extra) : rot.appendChild(sp);
+    }
+  }
 
   // ----------------------------------------------------------- controles
   function preencherSelect(sel, opcoes, rotuloTodos = 'Todos') {
@@ -522,7 +544,7 @@
     camadaMalha.on('remove', () => mapa.off('zoomend', aoZoom));
     const cont = [0, 0, 0]; st.forEach((s0) => { cont[pior(s0)]++; });
     const sem = malhaGeo.features.length - st.size;
-    leg.innerHTML = `<strong>Subtrechos da malha DER</strong><div style="color:#5a6570;margin-bottom:3px">Cor = pior classe de sinistro no subtrecho</div>${[2, 1, 0].filter((c) => VIS.has(c)).map((c) => `<div><i class="pn-leg-linha" style="background:${COR_SEV[c]}"></i>${CLS_CURTO[c]} · ${fmt.format(cont[c])} subtrechos</div>`).join('')}<div><i class="pn-leg-linha" style="background:${COR_SEM_DADO}"></i>Sem sinistros no filtro · ${fmt.format(sem)}</div><div style="margin-top:4px;color:#5a6570">Espessura = nº de sinistros</div>`;
+    leg.innerHTML = `<strong>Subtrechos da malha DER</strong><div style="color:#5a6570;margin-bottom:3px">Cor = pior classe de sinistro no subtrecho</div>${[2, 1, 0].filter((c) => VIS.has(c)).map((c) => `<div><i class="pn-leg-baixo" style="background:${COR_SEV[c]}"></i>${CLS_CURTO[c]} · ${fmt.format(cont[c])} subtrechos</div>`).join('')}<div><i class="pn-leg-baixo" style="background:${COR_SEM_DADO}"></i>Sem sinistros no filtro · ${fmt.format(sem)}</div><div style="margin-top:4px;color:#5a6570">Espessura = nº de sinistros</div>`;
   }
 
   function popupTrecho(p, s) {
@@ -561,8 +583,24 @@
   });
   const CONFIG = { displaylogo: false, responsive: true, locale: 'pt-BR', modeBarButtonsToRemove: ['select2d', 'lasso2d', 'zoom2d', 'pan2d', 'autoScale2d', 'zoomIn2d', 'zoomOut2d', 'resetScale2d'], toImageButtonOptions: { format: 'png', scale: 2 } };
   const ligados = new Set();
+  /** a legenda fica sempre abaixo do gráfico: legenda HTML em uma linha (quebra só se faltar largura) */
+  function legendaAbaixo(el, traces, layout) {
+    const itens = [];
+    for (const t of traces) {
+      if (t.showlegend === false || !t.name) continue;
+      let cor = (t.marker && t.marker.color) || (t.line && t.line.color) || (t.marker && t.marker.line && t.marker.line.color);
+      if (Array.isArray(cor)) cor = cor[0];
+      if (typeof cor === 'string' && !itens.some((x) => x[0] === t.name)) itens.push([t.name, cor, t.type === 'scatter' && t.mode === 'lines']);
+    }
+    let leg = document.getElementById(el.id + '-leg');
+    if (!leg) { leg = document.createElement('div'); leg.id = el.id + '-leg'; leg.className = 'pn-leg-baixo'; el.insertAdjacentElement('afterend', leg); }
+    layout.showlegend = false;
+    leg.innerHTML = itens.length >= 2 ? itens.map(([n, c, linha]) => `<span><i style="background:${c};${linha ? 'height:3px;vertical-align:3px;' : ''}"></i>${n}</span>`).join('') : '';
+    leg.hidden = itens.length < 2;
+  }
   function plot(id, traces, layout, aoClicar) {
     const el = document.getElementById(id);
+    legendaAbaixo(el, traces, layout);
     Plotly.react(el, traces, layout, CONFIG);
     if (aoClicar && !ligados.has(id)) { el.on('plotly_click', (ev) => { const p = ev.points[0]; if (p) aoClicar(p); }); ligados.add(id); }
   }
@@ -631,7 +669,7 @@
       const mat = agregar(['ano', 'ym', 'periodo'], (i) => anos.indexOf(E.ano[i]), anos.length, vitDe);
       const op = opac('ano', anos);
       const traces = [0, 1, 2].map((c) => ({
-        type: 'bar', name: 'Vítimas ' + GRAV_CURTO[c].toLowerCase() + 's', x: anos.map(String), y: mat.map((r) => r[c]),
+        type: 'bar', name: ['Vítimas leves', 'Vítimas graves', 'Vítimas fatais'][c], x: anos.map(String), y: mat.map((r) => r[c]),
         marker: { color: COR_SEV[c], opacity: op }, text: mat.map((r) => fmt.format(r[c])), textposition: 'outside', cliponaxis: false,
         textfont: { size: 10, color: TXT }, hovertemplate: `%{x}<br>${GRAV_CURTO[c]}: <b>%{y:,}</b><extra></extra>`,
       }));
@@ -685,11 +723,6 @@
       // quantidade total depois das barras (traço de texto, fora da legenda)
       traces.push({ type: 'scatter', mode: 'text', x: top.map((x) => x[1].n), y: cats, text: top.map((x) => fmt.format(x[1].n)),
         textposition: 'middle right', textfont: { size: 11, color: TXT }, cliponaxis: false, showlegend: false, hoverinfo: 'skip' });
-      // período dos dados representados (dinâmico: segue todos os filtros ativos)
-      let tMin = Infinity, tMax = -Infinity;
-      for (const i of T.idx) { const t = ev.t[i]; if (t < tMin) tMin = t; if (t > tMax) tMax = t; }
-      $('#g-trechos-periodo').textContent = T.idx.length ? `${dataTxt(tMin)} a ${dataTxt(tMax)}` : 'sem sinistros no filtro atual';
-      $('#g-trechos-leg').innerHTML = CLS_CURTO.map((n, c) => `<span><i style="background:${COR_SEV[c]}"></i>${n}</span>`).join('');
       plot('g-trechos', traces, LAYOUT({
         barmode: 'stack', margin: { l: 150, r: 46, t: 8, b: 46 }, bargap: 0.2,
         showlegend: false,
@@ -976,6 +1009,7 @@
     $('#vv-pct').addEventListener('change', desenharVitimas);
     aplicar();
     $('#pn-carregando').remove();
+    prepararPeriodos();
     atualizar();
   }
   document.addEventListener('DOMContentLoaded', iniciar);

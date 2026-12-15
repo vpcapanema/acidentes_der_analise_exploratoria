@@ -53,6 +53,14 @@ def rotulo_anos(anos):
     return '-'.join(str(a) for a in anos)
 
 
+def periodo_dados():
+    """Texto do período coberto: '01/01/2023 a 15/12/2026'."""
+    datas = pd.to_datetime(
+        pd.read_csv(RAIZ / 'dados_completos.csv', usecols=['Data Abertura'])
+        ['Data Abertura'], errors='coerce', format='ISO8601')
+    return f'{datas.min():%d/%m/%Y} a {datas.max():%d/%m/%Y}'
+
+
 _MODELO_HTML = '''<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -65,6 +73,11 @@ _MODELO_HTML = '''<!DOCTYPE html>
             width: 100%; height: 100%;
             display: flex; flex-direction: column; overflow: hidden;
         }}
+        .periodo {{
+            flex: 0 0 auto; padding: 4px 12px 0;
+            font: 600 12px/1.3 Roboto, "Segoe UI", Arial, sans-serif;
+            color: #4a5b69;
+        }}
         .chart-wrapper {{
             flex: 1; overflow: hidden;
             display: flex; flex-direction: column;
@@ -75,6 +88,7 @@ _MODELO_HTML = '''<!DOCTYPE html>
     </style>
 </head>
 <body>
+<div class="periodo">Período dos dados: {periodo}</div>
 <main class="chart-wrapper">
 {html_content}
 </main>
@@ -82,16 +96,38 @@ _MODELO_HTML = '''<!DOCTYPE html>
 </html>'''
 
 
+def _tem_legenda(fig):
+    """True se o gráfico exibe legenda (2 ou mais séries nomeadas)."""
+    if fig.layout.showlegend is False or fig.layout.legend.visible is False:
+        return False
+    if fig.layout.showlegend:
+        return True
+    nomeadas = [t for t in fig.data
+                if t.showlegend is not False and getattr(t, 'name', None)]
+    return len(nomeadas) >= 2
+
+
 def salvar_grafico_acessivel(fig, filename, titulo):
-    """Salva o gráfico como HTML completo, sem navbar/footer (iframe)."""
+    """Salva o gráfico como HTML completo, sem navbar/footer (iframe).
+
+    A legenda fica sempre abaixo do gráfico, em uma linha centralizada.
+    """
+    com_legenda = _tem_legenda(fig)
     fig.update_layout(
-        autosize=True,
-        margin={'l': 50, 'r': 50, 't': 80, 'b': 50, 'autoexpand': True},
+        autosize=True, height=None,
+        margin={'l': 50, 'r': 50, 't': 80, 'b': 100 if com_legenda else 50,
+                'autoexpand': True},
     )
+    if com_legenda:
+        fig.update_layout(legend={
+            'orientation': 'h', 'xref': 'container', 'x': 0.5,
+            'xanchor': 'center', 'yref': 'container', 'y': 0.01,
+            'yanchor': 'bottom', 'entrywidth': 0, 'title': {'text': ''}})
     html_content = fig.to_html(
         include_plotlyjs='cdn', full_html=False,
         config={'responsive': True},
     )
-    html = _MODELO_HTML.format(titulo=titulo, html_content=html_content)
+    html = _MODELO_HTML.format(
+        titulo=titulo, periodo=periodo_dados(), html_content=html_content)
     with open(RAIZ / filename, 'w', encoding='utf-8') as f:
         f.write(html)

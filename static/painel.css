@@ -278,5 +278,7 @@
 }
 .pn-legenda i.pn-leg-linha { width: 22px; height: 6px; border-radius: 3px; vertical-align: 2px; border: 0; box-shadow: 0 0 0 1px rgba(111,124,135,.55); }
 
-.pn-leg-linha { display: flex; flex-wrap: nowrap; justify-content: center; gap: 14px; margin-top: 4px; font: 400 11.5px var(--pli-font-secondary); color: var(--pli-text); white-space: nowrap; }
-.pn-leg-linha i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.pn-leg-baixo { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 4px; font: 400 11.5px var(--pli-font-secondary); color: var(--pli-text); white-space: nowrap; }
+.pn-leg-baixo i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.pn-periodo::before { content: " · "; }
+.pn-card__rotulo .pn-periodo { font-weight: 500; opacity: .8; font-size: .92em; }
