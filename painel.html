@@ -238,11 +238,11 @@
 <script src="static/pli-page-hero.js?v=20261211" defer></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="icon" href="identidade-visual/favicon.ico">
-<link rel="stylesheet" href="static/painel.css?v=20261215k">
+<link rel="stylesheet" href="static/painel.css?v=20261215o">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
-<script src="static/painel.js?v=20261215k" defer></script>
+<script src="static/painel.js?v=20261215o" defer></script>
 </head>
 <body class="has-sigma-navbar">
 
@@ -1944,9 +1944,10 @@
                         </div>
                     </div>
                     <div>
-                        <h3 class="tp-titulo" style="margin-bottom:2px">Subtrechos críticos da malha DER</h3>
+                        <h3 class="tp-titulo" style="margin-bottom:2px">Subtrechos críticos da malha DER · <span id="g-trechos-periodo">…</span></h3>
                         <p class="pn-dica">Os mesmos subtrechos do mapa, ordenados pela gravidade: sinistros com vítima fatal, depois com vítima, depois sem vítima. Cores iguais às da classificação. Clique numa barra para selecionar o subtrecho e aproximar o mapa.</p>
                         <div id="g-trechos" class="pn-grafico pn-grafico--mapa-lado"></div>
+                        <div id="g-trechos-leg" class="pn-leg-linha"></div>
                     </div>
                 </div>
             </div>
@@ -2034,7 +2035,8 @@
                 <ul>
                     <li><strong>Fonte:</strong> <a href="https://app.powerbi.com/view?r=eyJrIjoiYmIxZjkyM2EtNjczZC00NGI0LTk2OWItNTlmNTMxOTQwOTM3IiwidCI6ImE0OTJiODBhLTQ0MDktNDY4Yy1hZjgwLWVlMzlkMGNhZjkwMCJ9" target="_blank" rel="noopener">Painel de Sinistros e Vítimas do DER/SP</a> (Power BI público, base SIGOR). Os registros por evento foram extraídos do modelo publicado, e os totais conferem com os cartões do painel original.</li>
                     <li><strong>Indicadores:</strong> as definições são as do BI. A classificação (sem vítima, com vítima, com vítima fatal) e as vítimas leves, graves e fatais vêm dos campos de cada sinistro.</li>
-                    <li><strong>Coordenadas:</strong> <span id="n-geo">—</span> sinistros têm a coordenada SIRGEO publicada no BI. Outros <span id="n-km">—</span> receberam a posição do marco quilométrico SIRGEO mais próximo na mesma rodovia (até 2 km de diferença). <span id="n-semgeo">—</span> ficaram sem posição e não aparecem no mapa, mas entram nos indicadores e gráficos.</li>
+                    <li><strong>Coordenadas:</strong> <span id="n-gps">—</span> sinistros (jan a out/2026) têm a coordenada GPS registrada na planilha oficial do DER/SP (Sinistros_DER_2026), que substitui a do BI. <span id="n-geo">—</span> sinistros têm a coordenada SIRGEO publicada no BI. Outros <span id="n-km">—</span> receberam a posição do marco quilométrico SIRGEO mais próximo na mesma rodovia (até 2 km de diferença). <span id="n-semgeo">—</span> ficaram sem posição e não aparecem no mapa, mas entram nos indicadores e gráficos.</li>
+                    <li><strong>Subtrecho:</strong> para os <span id="n-seggps">—</span> sinistros com coordenada GPS, o subtrecho é o mais próximo da posição real (até 150 m, na mesma rodovia). Nos demais, vale a rodovia e o km informados. As planilhas Acidentes_DER_2023, 2024 e 2025 não têm coordenadas e conferem com a base do BI.</li>
                     <li><strong>Malha rodoviária:</strong> Sistema Rodoviário Estadual do DER/SP: <span id="n-malha">—</span>. A cor de cada trecho é recalculada a cada filtro. As classes usam quantis dos valores filtrados.</li>
                     <li><strong>Município:</strong> obtido pelo cruzamento da coordenada com a malha municipal do IBGE. Essa informação não existe no BI original.</li>
                     <li><strong>Vítimas individualizadas:</strong> <span id="n-vitcad">—</span> vítimas cadastradas desde <span id="n-vitdesde">—</span>, com tipo de veículo, condição (motorista, passageiro etc.) e uso de cinto ou capacete. Dados pessoais (nome, data de nascimento, contatos e placas) não foram extraídos.</li>

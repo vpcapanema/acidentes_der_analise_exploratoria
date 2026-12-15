@@ -328,7 +328,7 @@
   function popupEvento(i, extra = 0) {
     const ev = D.ev, dic = D.dic;
     const veics = dic.veic.filter((v) => ev['v_' + v.k][i] > 0).map((v) => `${v.rotulo} (${ev['v_' + v.k][i]})`).join(', ') || '—';
-    const geo = ['SIRGEO (coordenada do evento)', 'Marco quilométrico SIRGEO mais próximo', '—'][ev.geo[i]];
+    const geo = ['SIRGEO (coordenada do evento)', 'Marco quilométrico SIRGEO mais próximo', '—', 'GPS do sinistro (planilha DER 2026)'][ev.geo[i]];
     return `<div class="pn-pop"><h4>Sinistro ${ev.prot[i]}</h4><table>
       <tr><td>Data e hora</td><td>${dataTxt(ev.t[i])} ${horaTxt(ev.t[i])} (${DIAS[E.dow[i]]})</td></tr>
       <tr><td>Rodovia</td><td>${dic.rod[ev.rod[i]]} · km ${kmTxt(ev.km[i])} · ${dic.sent[ev.sent[i]]}</td></tr>
@@ -682,7 +682,20 @@
       const detalhe = ids.map((k) => `${P[k].mun || ''} · extensão ${fmt1.format(P[k].ext)} km<br>Vítimas: ${T.st.get(k).G} grave(s) · ${T.st.get(k).F} fatal(is)`);
       const traces = barrasEmpilhadas(cats, top.map((x) => x[1].c), CLS_CURTO, COR_SEV, { horizontal: true, chave: 'seg', valores: ids });
       traces.forEach((t) => { t.customdata = t.customdata.map((tot, j) => tot + '<br>' + detalhe[j]); t.hovertemplate = t.hovertemplate.replace('Total: %{customdata:,}', 'Total: %{customdata}'); });
-      plot('g-trechos', traces, LAYOUT({ barmode: 'stack', margin: { l: 150, r: 14, t: 8, b: 30 }, bargap: 0.2 }), (p) => {
+      // quantidade total depois das barras (traço de texto, fora da legenda)
+      traces.push({ type: 'scatter', mode: 'text', x: top.map((x) => x[1].n), y: cats, text: top.map((x) => fmt.format(x[1].n)),
+        textposition: 'middle right', textfont: { size: 11, color: TXT }, cliponaxis: false, showlegend: false, hoverinfo: 'skip' });
+      // período dos dados representados (dinâmico: segue todos os filtros ativos)
+      let tMin = Infinity, tMax = -Infinity;
+      for (const i of T.idx) { const t = ev.t[i]; if (t < tMin) tMin = t; if (t > tMax) tMax = t; }
+      $('#g-trechos-periodo').textContent = T.idx.length ? `${dataTxt(tMin)} a ${dataTxt(tMax)}` : 'sem sinistros no filtro atual';
+      $('#g-trechos-leg').innerHTML = CLS_CURTO.map((n, c) => `<span><i style="background:${COR_SEV[c]}"></i>${n}</span>`).join('');
+      plot('g-trechos', traces, LAYOUT({
+        barmode: 'stack', margin: { l: 150, r: 46, t: 8, b: 46 }, bargap: 0.2,
+        showlegend: false,
+        xaxis: { ...LAYOUT().xaxis, title: { text: 'Sinistros', font: { size: 11, color: MUDO } } },
+      }), (p) => {
+        if (p.curveNumber > 2) return;
         const k = ids[p.pointIndex];
         segCls.set(k, p.curveNumber);
         alternar('seg', k, true);
@@ -911,7 +924,7 @@
       const rows = ids.sort((a, b) => ev.t[a] - ev.t[b]).map((i) => [ev.prot[i], dataTxt(ev.t[i]), horaTxt(ev.t[i]), DIAS[E.dow[i]], dic.rod[ev.rod[i]], ev.km[i] == null ? '' : (ev.km[i] / 10).toFixed(1).replace('.', ','),
         dic.sent[ev.sent[i]], ev.mun[i] >= 0 ? dic.mun[ev.mun[i]] : '', ev.mun[i] >= 0 ? dic.mun_cod[ev.mun[i]] : '', dic.reg[ev.reg[i]], dic.uba[ev.uba[i]], dic.tipo[ev.tipo[i]], dic.cls[ev.cls[i]],
         ev.L[i], ev.G[i], ev.F[i], ...dic.veic.map((v) => ev['v_' + v.k][i]), E.temGeo[i] ? String(E.lat[i].toFixed(5)).replace('.', ',') : '', E.temGeo[i] ? String(E.lon[i].toFixed(5)).replace('.', ',') : '',
-        ['SIRGEO', 'Marco km SIRGEO', 'Sem coordenada'][ev.geo[i]], ev.seg[i] >= 0 ? E.segP[ev.seg[i]].id : '', E.segAdm[i] >= 0 ? E.adm[E.segAdm[i]] : '', E.segPista[i] >= 0 ? E.pista[E.segPista[i]] : ''].map(q).join(';'));
+        ['SIRGEO', 'Marco km SIRGEO', 'Sem coordenada', 'GPS (planilha DER)'][ev.geo[i]], ev.seg[i] >= 0 ? E.segP[ev.seg[i]].id : '', E.segAdm[i] >= 0 ? E.adm[E.segAdm[i]] : '', E.segPista[i] >= 0 ? E.pista[E.segPista[i]] : ''].map(q).join(';'));
       const blob = new Blob(['﻿' + cab.join(';') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${nome}_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -947,11 +960,13 @@
     $('#pn-badge').textContent = `DER/SP · SIGOR · ${E.anos[0]}–${E.anos[E.anos.length - 1]} · ${fmt.format(N)} sinistros`;
     $('#n-geo').textContent = `${fmt.format(m.geo.original)} (${fmt1.format(pct(m.geo.original, N))}%)`;
     $('#n-km').textContent = fmt.format(m.geo.km_sirgeo);
+    $('#n-gps').textContent = fmt.format(m.geo.gps || 0);
+    $('#n-seggps').textContent = fmt.format(m.geo.seg_gps || 0);
     $('#n-semgeo').textContent = fmt.format(m.geo.sem);
     $('#n-vitcad').textContent = fmt.format(m.n_vitimas_cad);
     if (malhaGeo) {
       let lig = 0; for (let i = 0; i < N; i++) if (D.ev.seg[i] >= 0) lig++;
-      $('#n-malha').textContent = `${fmt.format(malhaGeo.features.length)} subtrechos (cadastro atualizado até ${malhaGeo.metadata.atualizado_ate.split('-').reverse().join('/')}); ${fmt1.format(pct(lig, N))}% dos sinistros ligados a um subtrecho pela rodovia e pelo km`;
+      $('#n-malha').textContent = `${fmt.format(malhaGeo.features.length)} subtrechos (cadastro atualizado até ${malhaGeo.metadata.atualizado_ate.split('-').reverse().join('/')}); ${fmt1.format(pct(lig, N))}% dos sinistros ligados a um subtrecho pela posição (${fmt.format(m.geo.seg_gps || 0)} por coordenada GPS) ou pela rodovia e pelo km`;
     }
     $('#n-vitdesde').textContent = dataTxt(m.vitimas_cad_desde);
     $('#vv-desde').textContent = MESES_LONGOS[new Date(m.vitimas_cad_desde * 60000).getUTCMonth()].toLowerCase() + ' de ' + new Date(m.vitimas_cad_desde * 60000).getUTCFullYear();

@@ -277,3 +277,6 @@
   .pn-sub--onde .pn-sub__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .pn-legenda i.pn-leg-linha { width: 22px; height: 6px; border-radius: 3px; vertical-align: 2px; border: 0; box-shadow: 0 0 0 1px rgba(111,124,135,.55); }
+
+.pn-leg-linha { display: flex; flex-wrap: nowrap; justify-content: center; gap: 14px; margin-top: 4px; font: 400 11.5px var(--pli-font-secondary); color: var(--pli-text); white-space: nowrap; }
+.pn-leg-linha i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }

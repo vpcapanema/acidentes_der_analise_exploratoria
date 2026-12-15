@@ -137,3 +137,10 @@ Este projeto é de uso público para fins educacionais e de análise.
 ---
 
 **Desenvolvido com 💚 usando dados do DER-SP**
+
+## Planilhas do DER/SP (2023–2026)
+
+`Acidentes_DER_2023/2024/2025.xlsx` e `Sinistros_DER_2026.xlsx` conferem com a base do BI
+(mesmas contagens nos períodos cobertos: 2026 vai até 31/10 na planilha e até 15/12 no BI).
+Só a planilha de 2026 traz coordenada GPS: `gerar_dados_painel.py` a usa para posicionar os
+sinistros de jan–out/2026 e para ligá-los ao subtrecho mais próximo da malha (até 150 m).

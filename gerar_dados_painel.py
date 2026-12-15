@@ -9,7 +9,13 @@ Enriquecimentos em relação ao BI de origem:
   * eventos sem coordenada recebem a posição do marco quilométrico SIRGEO mais próximo
     da mesma rodovia (até 2 km de diferença);
   * cada evento recebe o município (cruzamento espacial ponto-em-polígono com a malha IBGE);
-  * vítimas e veículos são ligados ao evento pelo protocolo, para filtragem cruzada.
+  * vítimas e veículos são ligados ao evento pelo protocolo, para filtragem cruzada;
+  * a planilha Sinistros_DER_2026.xlsx (DER/SP) traz a coordenada GPS de cada sinistro de
+    jan-out/2026: ela substitui a coordenada do BI nesse período (geo = 3);
+  * o subtrecho da malha é definido pela posição: para sinistros com coordenada GPS, vale o
+    subtrecho mais próximo (mesma rodovia, até 150 m); nos demais, rodovia + km.
+  As planilhas Acidentes_DER_2023/2024/2025.xlsx não têm coordenadas; servem de conferência
+  (contagem por ano) contra a base do BI.
 """
 import json
 import re
@@ -23,6 +29,10 @@ RAIZ = Path(__file__).resolve().parent
 ORIGEM = RAIZ / "dados" / "powerbi"
 IBGE = RAIZ / "dados" / "ibge"
 SAIDA = RAIZ / "dados" / "painel"
+PLANILHA_GPS = RAIZ / "Sinistros_DER_2026.xlsx"
+PLANILHAS_ANO = {2023: "Acidentes_DER_2023.xlsx", 2024: "Acidentes_DER_2024.xlsx",
+                 2025: "Acidentes_DER_2025.xlsx", 2026: "Sinistros_DER_2026.xlsx"}
+RAIO_GPS_M = 150  # distância máxima (m) entre a coordenada e o subtrecho para valer a posição
 
 VEICULOS = [  # coluna no BI -> chave curta
     ("AUTOMÓVEL/UTILITÁRIO", "auto"), ("MOTOCICLETA", "moto"), ("CAMINHÃO", "cam"),
@@ -60,6 +70,49 @@ def preencher_coordenadas(ev):
             ev.at[i, "SIRGEO_Long"] = g.at[j, "Longitude"]
             ev.at[i, "geo"] = 1
     return ev
+
+
+def aplicar_planilha_gps(ev):
+    """Coordenadas GPS da planilha 2026 substituem as do BI (geo = 3)."""
+    ev["gps"] = False
+    if not PLANILHA_GPS.exists():
+        return ev
+    x = pd.read_excel(PLANILHA_GPS, usecols=["Evento", "Latitude", "Longitude"])
+    x = x.dropna(subset=["Evento", "Latitude", "Longitude"])
+    x["PROTOCOLO"] = x.Evento.astype("int64").astype(str)
+    x = x.drop_duplicates("PROTOCOLO").set_index("PROTOCOLO")
+    ok = ev.PROTOCOLO.isin(x.index)
+    ev.loc[ok, "SIRGEO_LAT"] = ev.loc[ok, "PROTOCOLO"].map(x.Latitude).to_numpy()
+    ev.loc[ok, "SIRGEO_Long"] = ev.loc[ok, "PROTOCOLO"].map(x.Longitude).to_numpy()
+    ev.loc[ok, "geo"] = 3
+    ev.loc[ok, "gps"] = True
+    print(f"coordenada GPS da planilha 2026 aplicada a {int(ok.sum())} sinistros")
+    return ev
+
+
+def conferir_planilhas(ev):
+    """Compara o total por ano das planilhas do DER com a base do BI (apenas informa)."""
+    for ano, nome in PLANILHAS_ANO.items():
+        arq = RAIZ / nome
+        if not arq.exists():
+            continue
+        aba = {2023: "Base de Dados", 2024: "Base de Dados", 2025: 0, 2026: "Sinistros"}[ano]
+        x = pd.read_excel(arq, sheet_name=aba, usecols=["Data Abertura"])
+        fim = pd.to_datetime(x["Data Abertura"]).max().normalize()
+        bi = ev[(ev.ANO == ano) & (ev.DATA_ABERTURA <= fim.value // 10 ** 6 + 86399999)]
+        print(f"conferência {ano}: planilha {len(x)} x BI {len(bi)} (até {fim:%d/%m/%Y})")
+
+
+def distancia_m(lon, lat, pts):
+    """Menor distância (m) do ponto à polilinha pts (colunas lon, lat)."""
+    k = 111320.0
+    c = np.cos(np.radians(lat))
+    ax, ay = (pts[:-1, 0] - lon) * c * k, (pts[:-1, 1] - lat) * k
+    bx, by = (pts[1:, 0] - lon) * c * k, (pts[1:, 1] - lat) * k
+    dx, dy = bx - ax, by - ay
+    l2 = np.where(dx * dx + dy * dy == 0, 1e-9, dx * dx + dy * dy)
+    t = np.clip(-(ax * dx + ay * dy) / l2, 0, 1)
+    return float(np.hypot(ax + t * dx, ay + t * dy).min())
 
 
 def _aneis(geom):
@@ -131,9 +184,20 @@ def atribuir_subtrechos(ev):
         por_rod.setdefault(norm_rodovia(p["rod"]), []).append(
             (p["i"], p["kmi"], p["kmf"], p["tipo"] == "Eixo", pts))
     seg = np.full(len(ev), -1)
-    for i, (rod, km, lat, lon) in enumerate(zip(ev.RODOVIA, ev.KM, ev.SIRGEO_LAT, ev.SIRGEO_Long)):
+    por_gps = np.zeros(len(ev), bool)
+    for i, (rod, km, lat, lon, gps) in enumerate(
+            zip(ev.RODOVIA, ev.KM, ev.SIRGEO_LAT, ev.SIRGEO_Long, ev.gps)):
         cands = por_rod.get(norm_rodovia(rod))
-        if not cands or pd.isna(km):
+        if not cands:
+            continue
+        if gps and not pd.isna(lat):  # posição real: subtrecho mais próximo da coordenada
+            dist = [(distancia_m(lon, lat, c[4]), not c[3], c) for c in cands]
+            d, _, c = min(dist, key=lambda x: (round(x[0]), x[1]))
+            if d <= RAIO_GPS_M:
+                seg[i] = c[0]
+                por_gps[i] = True
+                continue
+        if pd.isna(km):
             continue
         dentro = [c for c in cands if c[1] - 1e-6 <= km <= c[2] + 1e-6]
         if not dentro:
@@ -147,7 +211,9 @@ def atribuir_subtrechos(ev):
                 np.min((c[4][:, 0] - lon) ** 2 + (c[4][:, 1] - lat) ** 2), not c[3]))
         seg[i] = dentro[0][0]
     ev["seg"] = seg
-    print(f"sinistros ligados a subtrechos da malha: {(seg >= 0).mean():.1%}")
+    ev["seg_gps"] = por_gps
+    print(f"sinistros ligados a subtrechos da malha: {(seg >= 0).mean():.1%} "
+          f"({int(por_gps.sum())} pela coordenada GPS)")
     return ev
 
 
@@ -165,6 +231,8 @@ def main():
     ev["TIPO SINISTRO"] = ev["TIPO SINISTRO"].fillna("Sem informação")
     ev["UBA"] = ev.UBA.fillna("Sem informação")
     ev = preencher_coordenadas(ev)
+    ev = aplicar_planilha_gps(ev)
+    conferir_planilhas(ev)
     ev, mun_nomes, mun_cod = atribuir_municipios(ev)
     ev = atribuir_subtrechos(ev)
 
@@ -221,7 +289,8 @@ def main():
         "fonte_url": extracao["fonte"], "extraido_em": extracao["extraido_em"],
         "ultimo_registro": int(minutos.max()), "n_eventos": len(ev), "n_vitimas_cad": len(vit),
         "geo": {"original": int((ev.geo == 0).sum()), "km_sirgeo": int((ev.geo == 1).sum()),
-                "sem": int((ev.geo == 2).sum())},
+                "sem": int((ev.geo == 2).sum()),
+                "gps": int((ev.geo == 3).sum()), "seg_gps": int(ev.seg_gps.sum())},
         "vitimas_cad_desde": int(minutos[vit.ev].min()) if len(vit) else None,
     }
     (SAIDA / "painel_dados.json").write_text(
